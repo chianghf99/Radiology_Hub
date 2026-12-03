@@ -8,4 +8,5 @@ scratch/
 # agent 規則檔（僅本機）
 .agents/
 GEMINI.md
+CLAUDE.md
 .claude/
