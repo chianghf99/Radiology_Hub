@@ -1,0 +1,11 @@
+.DS_Store
+排班/
+scratch/
+*.xlsx
+*.docx
+*.csv
+
+# agent 規則檔（僅本機）
+.agents/
+GEMINI.md
+.claude/
