@@ -4,11 +4,13 @@
 // 只要連得上網就必須看到最新版本，快取只在離線時頂替。
 // 改版時請更新 CACHE_VERSION，舊快取會在啟用時清掉。
 
-const CACHE_VERSION = 'radiology-hub-v13';
+const CACHE_VERSION = 'radiology-hub-v14';
 
 // 離線時最低限度要能開啟班表所需的檔案
 const APP_SHELL = [
   './tools/schedule.html',
+  './tools/evt_evidence.html',
+  './js/evt-trials-data.js',
   './css/shared.css',
   './css/schedule.css',
   // 拆檔後的班表程式，順序與 tools/schedule.html 一致

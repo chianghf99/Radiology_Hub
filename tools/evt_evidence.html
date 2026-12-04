@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EVT 取栓實證快篩系統 | Radiology Hub</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1a3a5c">
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-dark: #10263e;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      --tier-a-bg: #ecfdf5;
+      --tier-a-border: #10b981;
+      --tier-a-text: #065f46;
+
+      --tier-b-bg: #fffbeb;
+      --tier-b-border: #f59e0b;
+      --tier-b-text: #92400e;
+
+      --tier-c-bg: #fff7ed;
+      --tier-c-border: #f97316;
+      --tier-c-text: #9a3412;
+
+      --tier-d-bg: #fef2f2;
+      --tier-d-border: #ef4444;
+      --tier-d-text: #991b1b;
+
+      --bar-evt: #2563eb;
+      --bar-evt-good: #059669;
+      --bar-evt-warn: #dc2626;
+      --bar-ctrl: #94a3b8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* ── Header ── */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 14px 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .back-home {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .back-home:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .app-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ── Stage Tabs ── */
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.32);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .stage-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+    .stage-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ── Main Layout ── */
+    .main-wrap {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .main-wrap {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+    .btn-reset {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2e8f0; color: var(--text); }
+
+    /* ── Input Groups ── */
+    .field-block {
+      margin-bottom: 15px;
+    }
+    .field-block:last-child { margin-bottom: 0; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+    .req-badge {
+      font-size: 0.68rem;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .opt-badge {
+      font-size: 0.68rem;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Vessel 3-way Segmented Cards */
+    .vessel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .vessel-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .vessel-btn .v-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .vessel-btn .v-sub {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .vessel-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .vessel-btn.active .v-title { color: #1d4ed8; }
+
+    /* Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+      user-select: none;
+    }
+    .pill:hover { border-color: #94a3b8; background: #f8fafc; }
+    .pill.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .inline-num {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .inline-num input {
+      width: 84px;
+      padding: 5px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .inline-num input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .inline-num span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .optional-divider {
+      margin: 16px 0 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .hint-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    /* ── Results Column ── */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Evidence Tier Banner */
+    .verdict-card {
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .verdict-card.tier-A {
+      background: var(--tier-a-bg);
+      border-color: var(--tier-a-border);
+      color: var(--tier-a-text);
+    }
+    .verdict-card.tier-B {
+      background: var(--tier-b-bg);
+      border-color: var(--tier-b-border);
+      color: var(--tier-b-text);
+    }
+    .verdict-card.tier-C {
+      background: var(--tier-c-bg);
+      border-color: var(--tier-c-border);
+      color: var(--tier-c-text);
+    }
+    .verdict-card.tier-D {
+      background: var(--tier-d-bg);
+      border-color: var(--tier-d-border);
+      color: var(--tier-d-text);
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid currentColor;
+    }
+    .verdict-headline {
+      margin: 4px 0 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .verdict-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
+    /* Bridging Banner */
+    .bridging-box {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .bridging-box.give-ivt {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #0c4a6e;
+    }
+    .bridging-box.skip-ivt {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .bridging-icon { font-size: 1.1rem; line-height: 1.2; flex-shrink: 0; }
+
+    /* Missing / Unlockable Trials Prompt */
+    .unlock-box {
+      background: #f5f3ff;
+      border: 1.5px dashed #8b5cf6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #4c1d95;
+      font-size: 0.84rem;
+    }
+    .unlock-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .unlock-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .unlock-list li { margin-bottom: 4px; }
+    .unlock-list li:last-child { margin-bottom: 0; }
+
+    /* Section Heading */
+    .res-section-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin: 2px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ── Trial Comparison Card ── */
+    .trial-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s;
+    }
+    .trial-card.positive-card { border-left: 4px solid #10b981; }
+    .trial-card.caution-card { border-left: 4px solid #f59e0b; }
+    .trial-card.negative-card { border-left: 4px solid #ef4444; }
+    .trial-card.meta-card { border-left: 4px solid #2563eb; }
+
+    .trial-summary-area {
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .trial-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .trial-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .trial-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .trial-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .verdict-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .chip-pos { background: #dcfce7; color: #166534; }
+    .chip-warn { background: #fef3c7; color: #92400e; }
+    .chip-neg { background: #fee2e2; color: #991b1b; }
+    .chip-meta { background: #dbeafe; color: #1e40af; }
+
+    .trial-primary-line {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 6px 0 10px;
+    }
+
+    /* Visual Comparison Bars (EVT vs Control) */
+    .bars-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .bar-metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .bar-note {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .bar-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+    .bar-arm {
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-fill.evt-good { background: var(--bar-evt-good); }
+    .bar-fill.evt-neutral { background: var(--bar-evt); }
+    .bar-fill.evt-warn { background: var(--bar-evt-warn); }
+    .bar-fill.ctrl { background: var(--bar-ctrl); }
+    .bar-val {
+      text-align: right;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expand-cue {
+      margin-top: 9px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Expandable Teaching / Journal Club Drawer */
+    .trial-details {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: #fcfdff;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+    }
+    .trial-card.expanded .trial-details { display: block; }
+
+    .detail-pearl {
+      background: #eff6ff;
+      border-left: 3px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: #1e3a8a;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 600px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    .detail-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .detail-item b {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .quote-box {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      background: #f1f5f9;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-style: italic;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .pubmed-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      background: var(--primary);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .pubmed-link:hover { background: var(--accent); }
+
+    .hidden { display: none !important; }
+
+    .footer-disclaimer {
+      max-width: 1180px;
+      margin: 26px auto 0;
+      padding: 0 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <h1 class="app-title">
+        <span>🧠 EVT 取栓實證快篩</span>
+        <span class="version-pill">48 RCTs · 2026.11</span>
+      </h1>
+      <a href="../index.html" class="back-home">← Hub</a>
+    </div>
+    <div class="stage-tabs" role="tablist">
+      <button class="stage-tab active" data-stage="pre" onclick="switchStage('pre')">
+        1. 術前取栓評估（含橋接 IVT）
+      </button>
+      <button class="stage-tab" data-stage="post" onclick="switchStage('post')">
+        2. 術中 / 術後收尾（IA 溶栓・ICAS）
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== STAGE 1: PRE-EVT TRIAGE ==================== -->
+<main id="stage-pre" class="main-wrap">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">病人條件輸入（核心 3 必填）</h2>
+      <button class="btn-reset" onclick="resetPre()">重設</button>
+    </div>
+
+    <!-- 1. Vessel Territory -->
+    <div class="field-block">
+      <div class="field-label">
+        <span>1. 阻塞血管分區</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="vessel-grid">
+        <button class="vessel-btn active" data-vessel="lvo" onclick="setVessel('lvo')">
+          <span class="v-title">前循環 LVO</span>
+          <span class="v-sub">ICA / M1 / 優勢近端 M2</span>
+        </button>
+        <button class="vessel-btn" data-vessel="mevo" onclick="setVessel('mevo')">
+          <span class="v-title">中遠端 MeVO</span>
+          <span class="v-sub">非優勢 M2 / M3 / ACA / PCA</span>
+        </button>
+        <button class="vessel-btn" data-vessel="bao" onclick="setVessel('bao')">
+          <span class="v-title">後循環 BAO</span>
+          <span class="v-sub">基底動脈 / 顱內椎動脈</span>
+        </button>
+      </div>
+      <div class="hint-note" id="vessel-hint">
+        💡 優勢側近端 M2（Dominant Proximal M2）臨床行為等同 LVO，應歸在此區。
+      </div>
+    </div>
+
+    <!-- 2. Time from LKW -->
+    <div class="field-block">
+      <div class="field-label">
+        <span>2. 發病 / 最後正常時間（LKW）</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="pill-row" id="time-pills">
+        <button class="pill active" data-val="3" onclick="setTimePreset(3, this)">&lt; 4.5h</button>
+        <button class="pill" data-val="5.5" onclick="setTimePreset(5.5, this)">4.5–6h</button>
+        <button class="pill" data-val="9" onclick="setTimePreset(9, this)">6–12h</button>
+        <button class="pill" data-val="14" onclick="setTimePreset(14, this)">12–16h</button>
+        <button class="pill" data-val="20" onclick="setTimePreset(20, this)">16–24h</button>
+        <button class="pill" data-val="36" onclick="setTimePreset(36, this)">24–72h</button>
+      </div>
+      <div class="inline-num">
+        <input type="number" id="input-time" min="0" max="96" step="0.5" value="3" oninput="onTimeInput()">
+        <span>小時（可直接輸入精確時數）</span>
+      </div>
+    </div>
+
+    <!-- 3. NIHSS -->
+    <div class="field-block">
+      <div class="field-label">
+        <span>3. NIHSS 分數</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="pill-row" id="nihss-pills">
+        <button class="pill" data-val="4" onclick="setNihssPreset(4, this)">0–5（輕症）</button>
+        <button class="pill" data-val="8" onclick="setNihssPreset(8, this)">6–9</button>
+        <button class="pill active" data-val="15" onclick="setNihssPreset(15, this)">10–19</button>
+        <button class="pill" data-val="22" onclick="setNihssPreset(22, this)">≥ 20</button>
+      </div>
+      <div class="inline-num">
+        <input type="number" id="input-nihss" min="0" max="42" step="1" value="15" oninput="onNihssInput()">
+        <span>分（輕症 LVO 切點 &lt;6；BAO 切點 ≥10）</span>
+      </div>
+    </div>
+
+    <div class="optional-divider">選填動態影像與年齡（有就點，沒做保留「未評估」）</div>
+
+    <!-- Anterior / MeVO Imaging Fields -->
+    <div id="anterior-imaging-fields">
+      <div class="field-block">
+        <div class="field-label">
+          <span>NCCT ASPECTS</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="aspects-pills">
+          <button class="pill active" data-val="" onclick="setOptPill('aspects', '', this)">未填</button>
+          <button class="pill" data-val="8" onclick="setOptPill('aspects', 8, this)">6–10（小核心）</button>
+          <button class="pill" data-val="4" onclick="setOptPill('aspects', 4, this)">3–5（大核心）</button>
+          <button class="pill" data-val="1" onclick="setOptPill('aspects', 1, this)">0–2（極大梗塞）</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">
+          <span>CTP / DWI 核心體積 Core (mL)</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="core-pills">
+          <button class="pill active" data-val="" onclick="setOptPill('core', '', this)">未做</button>
+          <button class="pill" data-val="15" onclick="setOptPill('core', 15, this)">&lt; 21</button>
+          <button class="pill" data-val="35" onclick="setOptPill('core', 35, this)">21–49</button>
+          <button class="pill" data-val="60" onclick="setOptPill('core', 60, this)">50–69</button>
+          <button class="pill" data-val="95" onclick="setOptPill('core', 95, this)">70–149</button>
+          <button class="pill" data-val="160" onclick="setOptPill('core', 160, this)">≥ 150</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">
+          <span>灌流 Mismatch / 可拯救半暗帶</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="mismatch-pills">
+          <button class="pill active" data-val="unknown" onclick="setOptPill('mismatch', 'unknown', this)">未做 CTP/MRI</button>
+          <button class="pill" data-val="yes" onclick="setOptPill('mismatch', 'yes', this)">有顯著半暗帶</button>
+          <button class="pill" data-val="no" onclick="setOptPill('mismatch', 'no', this)">無 / 已完全壞死</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">
+          <span>CTA 側支循環（Collaterals）</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="collaterals-pills">
+          <button class="pill active" data-val="unknown" onclick="setOptPill('collaterals', 'unknown', this)">未評估</button>
+          <button class="pill" data-val="yes" onclick="setOptPill('collaterals', 'yes', this)">有側支血流</button>
+          <button class="pill" data-val="no" onclick="setOptPill('collaterals', 'no', this)">無側支血流</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posterior BAO Imaging Fields -->
+    <div id="bao-imaging-fields" class="hidden">
+      <div class="field-block">
+        <div class="field-label">
+          <span>後循環 pc-ASPECTS</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="pcaspects-pills">
+          <button class="pill active" data-val="" onclick="setOptPill('pcAspects', '', this)">未填</button>
+          <button class="pill" data-val="9" onclick="setOptPill('pcAspects', 9, this)">8–10</button>
+          <button class="pill" data-val="6" onclick="setOptPill('pcAspects', 6, this)">6–7</button>
+          <button class="pill" data-val="4" onclick="setOptPill('pcAspects', 4, this)">&lt; 6（廣泛梗塞）</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">
+          <span>腦幹 Pons-Midbrain Index (PMI)</span>
+          <span class="opt-badge">選填</span>
+        </div>
+        <div class="pill-row" id="pmi-pills">
+          <button class="pill active" data-val="" onclick="setOptPill('pmi', '', this)">未填</button>
+          <button class="pill" data-val="1" onclick="setOptPill('pmi', 1, this)">≤ 2（腦幹保留）</button>
+          <button class="pill" data-val="4" onclick="setOptPill('pmi', 4, this)">&gt; 2（雙側腦幹梗塞）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Age -->
+    <div class="field-block">
+      <div class="field-label">
+        <span>年齡區間</span>
+        <span class="opt-badge">選填</span>
+      </div>
+      <div class="pill-row" id="age-pills">
+        <button class="pill active" data-val="under80" onclick="setOptPill('age', 'under80', this)">&lt; 80 歲</button>
+        <button class="pill" data-val="80plus" onclick="setOptPill('age', '80plus', this)">≥ 80 歲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Column: Live Evidence Output -->
+  <section class="results-stack" id="pre-results"></section>
+</main>
+
+<!-- ==================== STAGE 2: INTRA / POST-EVT ADJUNCTS ==================== -->
+<main id="stage-post" class="main-wrap hidden">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">術中 / 術後情境輸入</h2>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">
+        <span>1. 血管部位</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="pill-row" id="post-vessel-pills">
+        <button class="pill active" data-val="anterior" onclick="setPostOpt('vessel', 'anterior', this)">前循環 LVO</button>
+        <button class="pill" data-val="bao" onclick="setPostOpt('vessel', 'bao', this)">後循環基底動脈 BAO</button>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">
+        <span>2. 機械取栓後血管再通結果 (eTICI)</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="pill-row" id="post-etici-pills">
+        <button class="pill active" data-val="2b" onclick="setPostOpt('etici', '2b', this)">eTICI 2b50–2b67（不完全/微循環殘栓）</button>
+        <button class="pill" data-val="2c3" onclick="setPostOpt('etici', '2c3', this)">eTICI 2c–3（近完全/完全再通）</button>
+        <button class="pill" data-val="failed" onclick="setPostOpt('etici', 'failed', this)">eTICI 0–2a（取栓失敗）</button>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">
+        <span>3. 是否合併高度殘餘狹窄 (&gt;70% ICAS) 或重塞風險？</span>
+        <span class="req-badge">必填</span>
+      </div>
+      <div class="pill-row" id="post-icas-pills">
+        <button class="pill active" data-val="no" onclick="setPostOpt('icas', 'no', this)">無（心源性/單純血栓）</button>
+        <button class="pill" data-val="yes" onclick="setPostOpt('icas', 'yes', this)">有（疑似 ICAS 原位狹窄 &gt;70%）</button>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">
+        <span>4. 發病時間窗（影響 ANGEL-TNK 適用性）</span>
+        <span class="opt-badge">選填</span>
+      </div>
+      <div class="pill-row" id="post-time-pills">
+        <button class="pill active" data-val="0_45" onclick="setPostOpt('time', '0_45', this)">0–4.5h（可能已打 IVT）</button>
+        <button class="pill" data-val="45_24" onclick="setPostOpt('time', '45_24', this)">4.5–24h（未打 IVT）</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="results-stack" id="post-results"></section>
+</main>
+
+<footer class="footer-disclaimer">
+  本系統依據 48 篇 PubMed 發表之指標性 RCT 與 IPD 統合分析（2015 – 2026.11，含 MILD-MT、LATE-MT、ORIENTAL-MeVO、CHOICE-2、ATTRACTION、ATLAS、VERITAS）建構確定性比對邏輯，僅供專科醫師臨床實證查詢與醫病溝通參考，不取代個別病人臨床判斷。完全於本機瀏覽器離線計算，不上傳任何病患資料。
+</footer>
+
+<script src="../js/evt-trials-data.js?v=20261205"></script>
+<script>
+  const TRIAL_MAP = {};
+  (window.EVT_TRIALS_DATA || []).forEach(t => { TRIAL_MAP[t.id] = t; });
+
+  const preState = {
+    vessel: 'lvo',
+    timeHrs: 3,
+    nihss: 15,
+    aspects: '',
+    core: '',
+    mismatch: 'unknown',
+    collaterals: 'unknown',
+    pcAspects: '',
+    pmi: '',
+    age: 'under80',
+  };
+
+  const postState = {
+    vessel: 'anterior',
+    etici: '2b',
+    icas: 'no',
+    time: '0_45',
+  };
+
+  function switchStage(stage) {
+    document.querySelectorAll('.stage-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.stage === stage);
+    });
+    document.getElementById('stage-pre').classList.toggle('hidden', stage !== 'pre');
+    document.getElementById('stage-post').classList.toggle('hidden', stage !== 'post');
+    if (stage === 'pre') renderPre();
+    else renderPost();
+  }
+
+  function setVessel(v) {
+    preState.vessel = v;
+    document.querySelectorAll('.vessel-btn').forEach(b => b.classList.toggle('active', b.dataset.vessel === v));
+    document.getElementById('anterior-imaging-fields').classList.toggle('hidden', v === 'bao');
+    document.getElementById('bao-imaging-fields').classList.toggle('hidden', v !== 'bao');
+    const hints = {
+      lvo: '💡 優勢側近端 M2（Dominant Proximal M2）臨床行為等同 LVO，應歸在此區。',
+      mevo: '💡 中遠端分支：非優勢/共優勢 M2、M3、ACA (A1–A3)、PCA (P1–P3)。切點在 NIHSS ≥6。',
+      bao: '💡 後循環基底動脈阻塞：關鍵切點為 NIHSS ≥10 與腦幹實質保留（pc-ASPECTS ≥6 / PMI ≤2）。'
+    };
+    document.getElementById('vessel-hint').textContent = hints[v];
+    renderPre();
+  }
+
+  function setTimePreset(val, el) {
+    preState.timeHrs = val;
+    document.getElementById('input-time').value = val;
+    document.querySelectorAll('#time-pills .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderPre();
+  }
+
+  function onTimeInput() {
+    const v = parseFloat(document.getElementById('input-time').value);
+    preState.timeHrs = isNaN(v) ? 0 : Math.max(0, v);
+    document.querySelectorAll('#time-pills .pill').forEach(p => p.classList.remove('active'));
+    renderPre();
+  }
+
+  function setNihssPreset(val, el) {
+    preState.nihss = val;
+    document.getElementById('input-nihss').value = val;
+    document.querySelectorAll('#nihss-pills .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderPre();
+  }
+
+  function onNihssInput() {
+    const v = parseInt(document.getElementById('input-nihss').value, 10);
+    preState.nihss = isNaN(v) ? 0 : Math.max(0, Math.min(42, v));
+    document.querySelectorAll('#nihss-pills .pill').forEach(p => p.classList.remove('active'));
+    renderPre();
+  }
+
+  function setOptPill(key, val, el) {
+    preState[key] = val;
+    el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderPre();
+  }
+
+  function resetPre() {
+    preState.vessel = 'lvo';
+    preState.timeHrs = 3;
+    preState.nihss = 15;
+    preState.aspects = '';
+    preState.core = '';
+    preState.mismatch = 'unknown';
+    preState.collaterals = 'unknown';
+    preState.pcAspects = '';
+    preState.pmi = '';
+    preState.age = 'under80';
+    document.getElementById('input-time').value = 3;
+    document.getElementById('input-nihss').value = 15;
+    document.querySelectorAll('#stage-pre .pill').forEach(p => p.classList.remove('active'));
+    document.querySelector('#time-pills .pill[data-val="3"]').classList.add('active');
+    document.querySelector('#nihss-pills .pill[data-val="15"]').classList.add('active');
+    document.querySelector('#aspects-pills .pill[data-val=""]').classList.add('active');
+    document.querySelector('#core-pills .pill[data-val=""]').classList.add('active');
+    document.querySelector('#mismatch-pills .pill[data-val="unknown"]').classList.add('active');
+    document.querySelector('#collaterals-pills .pill[data-val="unknown"]').classList.add('active');
+    document.querySelector('#pcaspects-pills .pill[data-val=""]').classList.add('active');
+    document.querySelector('#pmi-pills .pill[data-val=""]').classList.add('active');
+    document.querySelector('#age-pills .pill[data-val="under80"]').classList.add('active');
+    setVessel('lvo');
+  }
+
+  function setPostOpt(key, val, el) {
+    postState[key] = val;
+    el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderPost();
+  }
+
+  /* ==================== RULE ENGINE: PRE-EVT ==================== */
+  function evaluatePre(p) {
+    const t = p.timeHrs;
+    const nihss = p.nihss;
+    const asp = p.aspects === '' ? null : Number(p.aspects);
+    const core = p.core === '' ? null : Number(p.core);
+    const pcAsp = p.pcAspects === '' ? null : Number(p.pcAspects);
+    const pmi = p.pmi === '' ? null : Number(p.pmi);
+    const is80 = p.age === '80plus';
+
+    const matched = [];
+    const unlocks = [];
+    let verdict = { tier: 'A', label: '', headline: '', sub: '' };
+    let bridging = null;
+
+    // Helper
+    const addTrials = (ids) => ids.forEach(id => { if (TRIAL_MAP[id] && !matched.includes(id)) matched.push(id); });
+
+    // ---------- 1. ANTERIOR LVO ----------
+    if (p.vessel === 'lvo') {
+      // Bridging IVT / TNK guidance
+      if (t <= 4.5) {
+        bridging = {
+          cls: 'give-ivt',
+          icon: '💉',
+          html: '<strong>術前橋接溶栓（&le;4.5h）：</strong>無禁忌症一律先給 <strong>IV TNK 或 Alteplase</strong> 再直推血攝室，不可省略（<b>BRIDGE-TNK</b> 2025 NEJM 優效 52.9% vs 44.1%；<b>SWIFT DIRECT / DIRECT-SAFE</b> 均未通過非劣性）。'
+        };
+      } else if (t <= 24) {
+        bridging = {
+          cls: 'skip-ivt',
+          icon: '🚫',
+          html: '<strong>晚窗直送中心（4.5–24h）：</strong>毋須於術前額外加打 IV Tenecteplase，直接推血攝室拉栓即可（<b>TNK-PLUS</b> 2026 JAMA：44.2% vs 43.2%, P=0.89，sICH 5.1% vs 2.6%）。'
+        };
+      }
+
+      const isUltraLargeCore = (asp !== null && asp <= 2) || (core !== null && core >= 150);
+      const isLargeCore = !isUltraLargeCore && ((asp !== null && asp >= 3 && asp <= 5) || (core !== null && core >= 50));
+
+      // Case A: Ultra-late window (24 - 72h)
+      if (t > 24 && t <= 72) {
+        if (p.mismatch === 'yes') {
+          verdict = {
+            tier: 'B',
+            label: '🟡 Level B-New｜超晚窗最新 NEJM 陽性（須權衡風險）',
+            headline: '24–72h Slow Progressors 具備可拯救半暗帶，取栓證實改善功能',
+            sub: '符合 2026.11 NEJM LATE-MT 條件（cOR 1.74），但對照組自然致死率僅 1.8%、sICH 0%，手術組 sICH 4.8%、致死率 6.0%，術前務必充分告知家屬風險交換。'
+          };
+          addTrials(['LATE-MT']);
+        } else if (p.mismatch === 'unknown') {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜超過 24 小時，須先補做灌流確認半暗帶',
+            headline: '目前缺少灌流影像（CTP / MRI），暫無法直接支持 24–72h 取栓',
+            sub: '超晚窗取栓嚴格依賴「影像確認仍有可拯救腦組織」，建議先加掃 CTP 或 MRI DWI-PWI。'
+          };
+          unlocks.push('補做 <b>CTP / MRI 灌流</b> 若證實仍有可拯救半暗帶 → 可解鎖 <b>LATE-MT (2026.11 NEJM, cOR 1.74)</b>。');
+          addTrials(['LATE-MT']);
+        } else {
+          verdict = {
+            tier: 'D',
+            label: '🔴 Level D｜超晚窗且無半暗帶，不建議取栓',
+            headline: '超過 24 小時且影像無可拯救組織，取栓缺乏實證且出血風險高',
+            sub: 'LATE-MT 僅納入仍有可拯救半暗帶之 Slow progressors；已完成壞死者應採保守內科治療。'
+          };
+          addTrials(['LATE-MT']);
+        }
+      }
+      // Case B: > 72h
+      else if (t > 72) {
+        verdict = {
+          tier: 'D',
+          label: '🔴 Level D｜超過 72 小時，無 RCT 實證支持',
+          headline: '目前所有大型 RCT（含 LATE-MT）最長僅至 72 小時',
+          sub: '超出所有既有臨床試驗時間窗，原則上採標準內科治療。'
+        };
+      }
+      // Case C: Mild Stroke (NIHSS < 6, 0-24h)
+      else if (nihss < 6) {
+        if (isLargeCore || isUltraLargeCore) {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜低 NIHSS 卻呈現大核心梗塞，臨床與影像不符',
+            headline: '請重新核對影像時間與神經學評估（是否為陳舊性梗塞或低估失語/忽略症）',
+            sub: 'MILD-MT 僅收錄「小核心＋大片灌流不匹配」之輕症 LVO。'
+          };
+          addTrials(['MILD-MT']);
+        } else if (p.mismatch === 'yes') {
+          verdict = {
+            tier: 'B',
+            label: '🟡 Level B-New｜輕症 LVO 最新 NEJM 陽性（注意術中併發症）',
+            headline: 'NIHSS <6 但具大片高危半暗帶，積極取栓顯著提升完全無失能率',
+            sub: '符合 2026.11 NEJM MILD-MT（mRS 0–1: 69.4% vs 50.0%, OR 2.32），有效預防住院中早期神經惡化（END）；惟術中嚴重操作併發症達 13.2%，須審慎評估血管迂曲度。'
+          };
+          addTrials(['MILD-MT']);
+        } else if (p.mismatch === 'unknown') {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜輕症 LVO（NIHSS <6），建議加掃灌流決定拉不拉',
+            headline: '單憑平掃 CT + CTA 尚不足以決定輕症 LVO 是否立刻取栓',
+            sub: '輕症 LVO 約 1/3 會發生早期惡化（END），關鍵在於灌流是否顯示大片靠脆弱側支支撐的高危腦區。'
+          };
+          unlocks.push('補做 <b>CTP / MRI 灌流</b> 若見小核心＋大片 Mismatch → 解鎖 <b>MILD-MT (2026.11 NEJM, mRS 0–1 69.4% vs 50.0%)</b>。');
+          if (t >= 6 && p.collaterals === 'yes') {
+            addTrials(['MR CLEAN-LATE']);
+          }
+          addTrials(['MILD-MT']);
+        } else {
+          verdict = {
+            tier: 'D',
+            label: '🔴 Level D｜輕症且無大片半暗帶，建議先內科密切觀察',
+            headline: '無顯著灌流不匹配之輕症 LVO，先採內科治療並嚴密監測惡化再救援',
+            sub: 'MILD-MT 療效建立在「大片高危半暗帶」篩選上，缺乏低灌流風險時手術併發症（13.2%）恐得不償失。'
+          };
+          addTrials(['MILD-MT']);
+        }
+      }
+      // Case D: Ultra-Large Core (ASPECTS 0-2 or Core >= 150 mL)
+      else if (isUltraLargeCore) {
+        if (t <= 6.5) {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜極大核心（ASPECTS 0–2 / Core ≥150 mL），需醫病共享決策',
+            headline: '6.5 小時內取栓可大幅降低死亡率（-19.4%），但多數存活者為中重度失能',
+            sub: 'LASTE（2024 NEJM）證實無上限大核心在 6.5h 內能救命（死亡率 36.1% vs 55.5%，中位 mRS 4 vs 6）；ATLAS（2026 Lancet）亦支持早期獲益。務必與家屬溝通預後期待。'
+          };
+          addTrials(['LASTE', 'ATLAS (Large-Core IPD Meta-analysis)']);
+        } else {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜>6h 且極大梗塞（Core ≥150 mL / ASPECTS 0–2），證據有限',
+            headline: '超過 6 小時之極大核心，實證信賴區間過寬且出血風險高',
+            sub: '2026 Lancet ATLAS 六大試驗統合明確指出：Core ≥150 mL 且 >6h 為唯一獲益未確立之次群組；TESLA 純平掃 NCCT 2–5 拉至 24h 亦未達顯著門檻（0.96 < 0.975）。'
+          };
+          addTrials(['ATLAS (Large-Core IPD Meta-analysis)', 'TESLA', 'LASTE']);
+        }
+      }
+      // Case E: Large Core (ASPECTS 3-5 or Core 50-149 mL)
+      else if (isLargeCore) {
+        if (t <= 12) {
+          verdict = {
+            tier: 'A',
+            label: '🟢 Level A｜確立標準適應症（大核心取栓，多篇 RCT + ATLAS 統合支持）',
+            headline: '12 小時內大核心（ASPECTS 3–5 或 Core 50–149 mL）強烈建議取栓',
+            sub: 'ATLAS（N=1886）與 TENSION（純平掃 NCCT <12h）均證實不僅顯著改善功能，且能降低死亡率（31.1% vs 37.3%, P=0.022）。'
+          };
+          addTrials(['ATLAS (Large-Core IPD Meta-analysis)', 'TENSION', 'SELECT2', 'ANGEL-ASPECT', 'RESCUE-Japan LIMIT']);
+        } else {
+          // 12 - 24h large core
+          if (core !== null || p.mismatch === 'yes') {
+            verdict = {
+              tier: 'A',
+              label: '🟢 Level A｜確立標準適應症（12–24h 大核心，具核心體積/灌流佐證）',
+              headline: '24 小時內大核心（Core 50–149 mL）取栓顯著改善功能並降低死亡率',
+              sub: 'SELECT2、ANGEL-ASPECT 與 ATLAS 統合一致證實 24h 內持續獲益（sICH 未顯著增加）。'
+            };
+            addTrials(['ATLAS (Large-Core IPD Meta-analysis)', 'SELECT2', 'ANGEL-ASPECT', 'TESLA']);
+          } else {
+            verdict = {
+              tier: 'B',
+              label: '🟡 Level B-New｜12–24h 純平掃 NCCT 大核心（建議留意 TESLA 警訊）',
+              headline: '總體大核心統合（ATLAS）仍支持取栓，但純靠平掃 CT 拉到 24h 療效較弱',
+              sub: 'TESLA（2024 JAMA）單憑平掃 NCCT ASPECTS 2–5 延伸至 24h 未過貝氏門檻（0.96 < 0.975）；建議儘量參考核心體積（避免 ≥150 mL）或側支狀態。'
+            };
+            unlocks.push('補測 <b>CTP / DWI Core 體積</b> 確認 &lt;150 mL 且具殘存半暗帶 → 可提升至 <b>Level A（SELECT2 / ATLAS）</b>。');
+            addTrials(['ATLAS (Large-Core IPD Meta-analysis)', 'TESLA', 'SELECT2', 'ANGEL-ASPECT']);
+          }
+        }
+      }
+      // Case F: Early Window (0 - 6h, NIHSS >= 6, ASPECTS >= 6 or unknown)
+      else if (t <= 6) {
+        verdict = {
+          tier: 'A',
+          label: '🟢 Level A｜黃金標準適應症（早窗前循環 LVO，NNT = 2.6）',
+          headline: '0–6 小時前循環近端 LVO 強烈建議立即執行取栓',
+          sub: 'HERMES 五大試驗 IPD 統合（N=1287）證實 acOR 2.49、NNT 僅 2.6；高齡 ≥80 歲（cOR 3.68）與無法打 tPA 者同樣大幅獲益。'
+        };
+        addTrials(['HERMES (IPD Meta-analysis)', 'MR CLEAN', 'ESCAPE', 'SWIFT PRIME', 'EXTEND-IA', 'REVASCAT', 'THRACE']);
+      }
+      // Case G: Late Window (6 - 24h, NIHSS >= 6, non-large core)
+      else {
+        const dawnEligible =
+          (is80 && nihss >= 10 && (core === null || core < 21)) ||
+          (!is80 && nihss >= 10 && (core === null || core < 31)) ||
+          (!is80 && nihss >= 20 && (core === null || core < 51));
+        const defuseEligible = t <= 16 && (core === null || core < 70);
+
+        if (p.mismatch === 'yes') {
+          verdict = {
+            tier: 'A',
+            label: '🟢 Level A｜確立標準適應症（晚窗 6–24h 具灌流半暗帶）',
+            headline: '6–24 小時前循環 LVO 具可拯救半暗帶，強烈建議取栓',
+            sub: 'DAWN（mRS 0–2: 49% vs 13%）與 DEFUSE-3（45% vs 17%）創下取栓史上最大絕對獲益差（+28% 至 +36%）。'
+          };
+          if (dawnEligible) addTrials(['DAWN']);
+          if (defuseEligible) addTrials(['DEFUSE-3']);
+          if (!dawnEligible && !defuseEligible) addTrials(['DAWN', 'DEFUSE-3']);
+          if (p.collaterals === 'yes') addTrials(['MR CLEAN-LATE']);
+        } else if (p.collaterals === 'yes') {
+          verdict = {
+            tier: 'B',
+            label: '🟡 Level B-New｜晚窗 6–24h 單靠 CTA 側支循環陽性',
+            headline: '即使無 CTP 灌流，CTA 確認有側支血流即支持取栓（MR CLEAN-LATE）',
+            sub: '2023 Lancet MR CLEAN-LATE 證實排除 DAWN/DEFUSE-3 條件者後，單看 CTA 有側支循環取栓依然顯著有效（acOR 1.67），但須留意 sICH 略增（7% vs 2%）。'
+          };
+          addTrials(['MR CLEAN-LATE']);
+          if (p.mismatch === 'unknown') {
+            unlocks.push('若補做 <b>CTP 灌流</b> 確認符合 DAWN / DEFUSE-3 Mismatch → 可對應更高療效預期（Level A，mRS 0–2 達 45%–49%）。');
+          }
+        } else if (p.mismatch === 'unknown' && p.collaterals === 'unknown') {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜晚窗 6–24h 尚缺關鍵篩選影像（灌流或 CTA 側支）',
+            headline: '請輸入 CTA 側支循環狀態或補做 CTP/MRI 灌流以確認適應症',
+            sub: '6–24 小時取栓必須至少具備「CTP/DWI 灌流 Mismatch（DAWN/DEFUSE-3）」或「CTA 側支血流（MR CLEAN-LATE）」其中一項影像證據。'
+          };
+          unlocks.push('於左側點選 <b>CTA 有側支血流</b> → 立即解鎖 <b>MR CLEAN-LATE (2023 Lancet, acOR 1.67)</b>。');
+          unlocks.push('補做 <b>CTP / MRI 灌流</b> 確認 Mismatch → 解鎖 <b>DAWN (6–24h) / DEFUSE-3 (6–16h)</b>（Level A）。');
+          addTrials(['DAWN', 'DEFUSE-3', 'MR CLEAN-LATE']);
+        } else {
+          verdict = {
+            tier: 'D',
+            label: '🔴 Level D｜晚窗且無半暗帶、無側支循環，不建議取栓',
+            headline: '缺乏可拯救腦組織與側支血流，晚窗取栓無實證支持',
+            sub: '同時不符合 DAWN、DEFUSE-3 與 MR CLEAN-LATE 收案要件。'
+          };
+          addTrials(['MR CLEAN-LATE', 'DAWN']);
+        }
+      }
+    }
+
+    // ---------- 2. MEVO / DMVO ----------
+    else if (p.vessel === 'mevo') {
+      if (t <= 4.5) {
+        bridging = {
+          cls: 'give-ivt',
+          icon: '💉',
+          html: '<strong>MeVO 優先靜脈溶栓（&le;4.5h）：</strong>遠端細小分支對靜脈溶栓反應極佳（DISTAL 達 65% 接受 IVT），無禁忌症務必優先給足 IVT。'
+        };
+      }
+
+      if (t > 24) {
+        verdict = {
+          tier: 'D',
+          label: '🔴 Level D｜超過 24 小時 MeVO 無實證支持',
+          headline: '中遠端血管阻塞超過 24 小時不建議取栓',
+          sub: '所有 MeVO 大型 RCT 均限於 12–24 小時內。'
+        };
+        addTrials(['DISTAL', 'ESCAPE-MeVO']);
+      } else if (nihss >= 6) {
+        verdict = {
+          tier: 'B',
+          label: '🟡 Level B-New｜證據分歧：中重度 MeVO（NIHSS ≥6）可審慎考慮',
+          headline: 'ORIENTAL-MeVO (2026 NEJM) 證實 NIHSS ≥6 者取栓獲益，但須平衡出血風險',
+          sub: '2026.05 NEJM ORIENTAL-MeVO（中位 NIHSS 10）打破先前三連陰（mRS 0–2: 58.6% vs 46.6%, P=0.004）；但 ESCAPE-MeVO / DISTAL / DISCOUNT 均顯示 sICH 與 SAH 顯著較高。建議挑選近中端、血管路徑直且失能明確者。'
+        };
+        addTrials(['ORIENTAL-MeVO', 'ESCAPE-MeVO', 'DISTAL', 'DISCOUNT']);
+      } else {
+        verdict = {
+          tier: 'D',
+          label: '🔴 Level D｜明確負面實證（輕症 MeVO 不建議常規取栓）',
+          headline: 'NIHSS <6 之中遠端血管阻塞，三大頂刊 RCT 一致證實取栓無益且增出血/死亡',
+          sub: 'ESCAPE-MeVO 死亡率顯著升高（13.3% vs 8.4%, aHR 1.82），DISCOUNT 因無效且 sICH 11% vs 3% / SAH 13% vs 2% 提前終止，DISTAL 亦完全無效（cOR 0.90）。'
+        };
+        addTrials(['ESCAPE-MeVO', 'DISTAL', 'DISCOUNT']);
+      }
+    }
+
+    // ---------- 3. POSTERIOR CIRCULATION / BAO ----------
+    else if (p.vessel === 'bao') {
+      if (t <= 4.5) {
+        bridging = {
+          cls: 'give-ivt',
+          icon: '💉',
+          html: '<strong>基底動脈早窗（&le;4.5h）：</strong>符合條件者照標準給與靜脈溶栓，同時備妥血攝室。'
+        };
+      } else if (t <= 24) {
+        bridging = {
+          cls: 'skip-ivt',
+          icon: '🚫',
+          html: '<strong>基底動脈晚窗直送中心（4.5–24h）：</strong>毋須於術前加打 IV Tenecteplase（<b>ATTENTION LATE</b> 2026.11 JAMA：mRS 0–2 兩組同為 30% vs 30%）。'
+        };
+      }
+
+      if (t > 24) {
+        verdict = {
+          tier: 'C',
+          label: '🟠 Level C｜超過 24 小時基底動脈阻塞（超出 RCT 時間窗）',
+          headline: '現有 BAO 大型 RCT（BAOCHE）最長僅至 24 小時',
+          sub: '若腦幹尚未廣泛壞死且症狀呈階梯式惡化，屬個案救命決策，無直接 RCT 實證。'
+        };
+        addTrials(['BAOCHE', 'VERITAS (BAO IPD Meta-analysis)']);
+      } else if (nihss < 10) {
+        verdict = {
+          tier: 'D',
+          label: '🔴 Level D / 保守觀察｜輕症基底動脈阻塞（NIHSS <10）常規取栓獲益未明',
+          headline: '輕症 BAO（NIHSS <10）先採標準內科 / IVT 並嚴密監測，惡化再救援',
+          sub: 'VERITAS（2025 Lancet, N=988）與 BASICS 均指出 NIHSS <10 次群組療效不確定，且後循環取栓伴隨 5% sICH 風險。'
+        };
+        addTrials(['VERITAS (BAO IPD Meta-analysis)', 'BASICS']);
+      } else {
+        // NIHSS >= 10, <= 24h
+        const badBrainstem = (pcAsp !== null && pcAsp < 6) || (is80 && pcAsp !== null && pcAsp < 8) || (pmi !== null && pmi > 2);
+        if (badBrainstem) {
+          verdict = {
+            tier: 'C',
+            label: '🟠 Level C｜腦幹/後循環實質已廣泛梗塞（pc-ASPECTS <6 或 PMI >2）',
+            headline: '超出 ATTENTION / BAOCHE 影像保留標準，取栓獲益明顯受限',
+            sub: 'VERITAS 提醒廣泛後循環梗塞族群療效不明確且死亡/出血風險高，建議與家屬充分討論。'
+          };
+          addTrials(['VERITAS (BAO IPD Meta-analysis)', 'ATTENTION', 'BAOCHE']);
+        } else {
+          verdict = {
+            tier: 'A',
+            label: '🟢 Level A｜確立標準適應症（中重度 BAO 取栓，死亡率大幅下降）',
+            headline: `基底動脈阻塞 NIHSS ${nihss}（${t <= 12 ? '0–12h' : '6–24h'}）強烈建議立即取栓`,
+            sub: 'VERITAS 四大試驗 IPD 統合（N=988）證實良好預後 mRS 0–3 達 2.41 倍（45% vs 30%）、死亡率大降（36% vs 45%, OR 0.60），且不論 AF 或 ICAS 均顯著獲益。'
+          };
+          addTrials(['VERITAS (BAO IPD Meta-analysis)']);
+          if (t <= 12) addTrials(['ATTENTION']);
+          if (t >= 6) addTrials(['BAOCHE']);
+          if (t <= 6) addTrials(['BASICS', 'BEST']);
+        }
+      }
+    }
+
+    return { verdict, bridging, unlocks, matched };
+  }
+
+  /* ==================== RULE ENGINE: POST-EVT ==================== */
+  function evaluatePost(s) {
+    const matched = [];
+    const addTrials = (ids) => ids.forEach(id => { if (TRIAL_MAP[id] && !matched.includes(id)) matched.push(id); });
+    let verdict = { tier: 'A', label: '', headline: '', sub: '' };
+
+    // 1. Failed EVT or Residual ICAS > 70%
+    if (s.etici === 'failed' || s.icas === 'yes') {
+      if (s.etici === 'failed') {
+        verdict = {
+          tier: 'D',
+          label: '🔴 Level D｜急性期勿常規強行救援氣球擴張 / 放支架（ANGEL-REBOOT）',
+          headline: '取栓失敗（eTICI 0–2a）或高度殘餘狹窄，先給 Tirofiban 穩定內皮而非貿然放支架',
+          sub: '2024 Lancet Neurol ANGEL-REBOOT（雙組 96% 給 Tirofiban）顯示急性救援支架未改善 90d mRS（cOR 0.86, P=0.41），反而大幅增加動脈剝離（14% vs 3%）與 sICH（5% vs 1%）。僅在 Tirofiban 後仍反覆重塞無前向血流時做最後救援。'
+        };
+        addTrials(['ANGEL-REBOOT']);
+      } else {
+        verdict = {
+          tier: 'B',
+          label: '🟡 Level B-New｜成功再通但合併 >70% ICAS 狹窄：首選 Tirofiban、忍住別硬放支架',
+          headline: '優先給予 IA bolus + 24h IV Tirofiban 維持血流，避免急性期常規支架置放',
+          sub: '2026 Lancet ATTRACTION（N=1380 雙盲）證實術後 Tirofiban 顯著提升 mRS 0–2（49% vs 43%, P=0.0092）；搭配 ANGEL-REBOOT 結論，只要 Tirofiban 下前向血流穩定，切勿貿然急性支架以防剝離與穿支閉塞。'
+        };
+        addTrials(['ATTRACTION', 'ANGEL-REBOOT']);
+      }
+      return { verdict, matched };
+    }
+
+    // 2. Posterior BAO successful EVT
+    if (s.vessel === 'bao') {
+      verdict = {
+        tier: 'D',
+        label: '🔴 Level D｜後循環基底動脈成功取栓後，不建議補打動脈內 tPA',
+        headline: 'IAT-TOP (2026 JAMA Neurol) 證實後循環術後補打 IA Alteplase 無額外獲益',
+        sub: '90d mRS 0–2 為 41.9% vs 46.7%（P=0.55），不可將前循環 CHOICE-2 / PEARL 經驗直接套用於腦幹穿支區域。'
+      };
+      addTrials(['IAT-TOP']);
+      return { verdict, matched };
+    }
+
+    // 3. Anterior LVO + eTICI 2b
+    if (s.etici === '2b') {
+      verdict = {
+        tier: 'B',
+        label: '🟡 Level B-New｜前循環 eTICI 2b：輔助 IA 溶栓或 Tirofiban 均具陽性 RCT（注意死亡率訊號）',
+        headline: 'eTICI 2b50–2b67 具殘餘微循環栓子，補打 IA tPA / TNK 顯著提升 mRS 0–1，但須權衡死亡率微升',
+        sub: 'CHOICE-2（+15% mRS 0–1）與 PEARL（+14.6% mRS 0–1）均證實改善微循環，但兩篇 IA tPA 試驗均見 90d 死亡率偏高（CHOICE-2: 12.1% vs 6.4%, P=0.03）；4.5–24h 未打 IVT 者可參考 ANGEL-TNK（0.125 mg/kg IA TNK，死亡率無上升），或改用 ATTRACTION（IA+IV Tirofiban）。'
+      };
+      if (s.time === '45_24') {
+        addTrials(['ANGEL-TNK', 'CHOICE-2', 'PEARL', 'ATTRACTION', 'CHOICE']);
+      } else {
+        addTrials(['CHOICE-2', 'PEARL', 'ATTRACTION', 'CHOICE']);
+      }
+      return { verdict, matched };
+    }
+
+    // 4. Anterior LVO + eTICI 2c-3
+    verdict = {
+      tier: 'C',
+      label: '🟠 Level C｜已達 eTICI 2c–3 完美再通：常規不必補打 IA 溶栓，可依血栓負荷考量 Tirofiban',
+      headline: 'POST-TNK 與 POST-UK 證實 eTICI 2c–3 追加 IA 溶栓未達顯著；ATTRACTION 支持 Tirofiban 選項',
+      sub: '已達近完全/完全再通時 IA 溶栓具天花板效應（POST-TNK P=0.11、POST-UK P=0.19）；惟 2026 Lancet ATTRACTION（N=1380）顯示成功再通後給予 Tirofiban 可提升 mRS 0–2（49% vs 43%），需評估 sICH 風險（12% vs 9%）。'
+    };
+    addTrials(['POST-TNK', 'POST-UK', 'ATTRACTION']);
+    return { verdict, matched };
+  }
+
+  /* ==================== RENDERING ==================== */
+  function cardBorderClass(t) {
+    if (t.id.includes('IPD')) return 'meta-card';
+    const v = (t.verdict || '').toLowerCase();
+    if (v.includes('negative') || v.includes('failed') || v.includes('neutral')) return 'negative-card';
+    if (v.includes('warning') || v.includes('trade-off') || v.includes('watch')) return 'caution-card';
+    return 'positive-card';
+  }
+
+  function chipInfo(t) {
+    if (t.id.includes('IPD')) return { cls: 'chip-meta', text: 'IPD 統合分析' };
+    const v = (t.verdict || '').toLowerCase();
+    if (v.includes('negative') || v.includes('failed')) return { cls: 'chip-neg', text: '陰性 / 風險警示' };
+    if (v.includes('neutral')) return { cls: 'chip-warn', text: '中性 / 未達顯著' };
+    if (v.includes('warning') || v.includes('trade-off') || v.includes('watch')) return { cls: 'chip-warn', text: '陽性（含風險警訊）' };
+    return { cls: 'chip-pos', text: '陽性有效' };
+  }
+
+  function renderBarsHtml(bars) {
+    if (!bars || !bars.length) return '';
+    return `<div class="bars-wrap">` + bars.map(b => {
+      const maxVal = Math.max(b.evt, b.ctrl, 10);
+      const scaleMax = maxVal <= 25 ? 30 : (maxVal <= 60 ? 75 : 100);
+      const evtW = Math.min(100, Math.max(2, (b.evt / scaleMax) * 100));
+      const ctrlW = Math.min(100, Math.max(2, (b.ctrl / scaleMax) * 100));
+
+      let evtCls = 'evt-neutral';
+      if (b.better === 'higher') {
+        evtCls = b.evt > b.ctrl + 2 ? 'evt-good' : (b.evt < b.ctrl - 2 ? 'evt-warn' : 'evt-neutral');
+      } else if (b.better === 'lower') {
+        evtCls = b.evt > b.ctrl + 2 ? 'evt-warn' : (b.evt < b.ctrl - 2 ? 'evt-good' : 'evt-neutral');
+      }
+
+      const evtArm = b.evtName || '取栓 EVT';
+      const ctrlArm = b.ctrlName || '標準內科';
+      const evtText = b.evtText || `${b.evt}${b.unit}`;
+      const ctrlText = b.ctrlText || `${b.ctrl}${b.unit}`;
+
+      return `
+        <div>
+          <div class="bar-metric-head">
+            <span>${b.label}</span>
+            ${b.note ? `<span class="bar-note">${b.note}</span>` : ''}
+          </div>
+          <div class="bar-pair">
+            <div class="bar-row">
+              <span class="bar-arm">${evtArm}</span>
+              <div class="bar-track"><div class="bar-fill ${evtCls}" style="width:${evtW}%"></div></div>
+              <span class="bar-val">${evtText}</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-arm">${ctrlArm}</span>
+              <div class="bar-track"><div class="bar-fill ctrl" style="width:${ctrlW}%"></div></div>
+              <span class="bar-val">${ctrlText}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') + `</div>`;
+  }
+
+  function renderTrialCard(id) {
+    const t = TRIAL_MAP[id];
+    if (!t) return '';
+    const chip = chipInfo(t);
+    return `
+      <article class="trial-card ${cardBorderClass(t)}">
+        <div class="trial-summary-area" onclick="this.parentElement.classList.toggle('expanded')">
+          <div class="trial-head">
+            <div class="trial-name-wrap">
+              <span class="trial-name">${t.id}</span>
+              <span class="trial-meta">${t.year} ${t.journal} · N=${t.n}</span>
+            </div>
+            <span class="verdict-chip ${chip.cls}">${chip.text}</span>
+          </div>
+          <div class="trial-primary-line">${t.primary}</div>
+          ${renderBarsHtml(t.bars)}
+          <div class="expand-cue">
+            <span>點擊展開神放教學眉角・收案條件・PubMed 原文引句</span>
+            <span>▾</span>
+          </div>
+        </div>
+        <div class="trial-details">
+          <div class="detail-pearl">💡 ${t.takeaway}</div>
+          <div class="detail-grid">
+            <div class="detail-item"><b>時間窗與收案影像條件</b>${t.window}｜${t.imaging}</div>
+            <div class="detail-item"><b>安全性（sICH / 90d 死亡率）</b>sICH: ${t.sich}<br>死亡率: ${t.mortality}</div>
+          </div>
+          <div class="quote-box">“${t.quote}”</div>
+          <a class="pubmed-link" href="https://pubmed.ncbi.nlm.nih.gov/${t.pmid}/" target="_blank" rel="noopener">
+            開啟 PubMed 原文 (PMID: ${t.pmid}) ↗
+          </a>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderPre() {
+    const { verdict, bridging, unlocks, matched } = evaluatePre(preState);
+    const container = document.getElementById('pre-results');
+
+    let html = `
+      <div class="verdict-card tier-${verdict.tier}">
+        <div class="verdict-top">
+          <span class="tier-badge">${verdict.label}</span>
+          <span style="font-size:0.78rem;font-weight:700;opacity:0.85;">命中 ${matched.length} 篇指標試驗</span>
+        </div>
+        <h2 class="verdict-headline">${verdict.headline}</h2>
+        <p class="verdict-sub">${verdict.sub}</p>
+      </div>
+    `;
+
+    if (bridging) {
+      html += `
+        <div class="bridging-box ${bridging.cls}">
+          <span class="bridging-icon">${bridging.icon}</span>
+          <div>${bridging.html}</div>
+        </div>
+      `;
+    }
+
+    if (unlocks.length) {
+      html += `
+        <div class="unlock-box">
+          <div class="unlock-title">🔎 缺省影像智慧提示（補掃可解鎖更多適應症）</div>
+          <ul class="unlock-list">
+            ${unlocks.map(u => `<li>${u}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="res-section-title">
+        <span>對應實證試驗與數據對比（EVT vs 內科）</span>
+        <span style="font-weight:600;font-size:0.74rem;color:var(--text-muted);">點卡片展開教學細節</span>
+      </div>
+    `;
+
+    html += matched.map(renderTrialCard).join('');
+    container.innerHTML = html;
+  }
+
+  function renderPost() {
+    const { verdict, matched } = evaluatePost(postState);
+    const container = document.getElementById('post-results');
+
+    let html = `
+      <div class="verdict-card tier-${verdict.tier}">
+        <div class="verdict-top">
+          <span class="tier-badge">${verdict.label}</span>
+          <span style="font-size:0.78rem;font-weight:700;opacity:0.85;">命中 ${matched.length} 篇指標試驗</span>
+        </div>
+        <h2 class="verdict-headline">${verdict.headline}</h2>
+        <p class="verdict-sub">${verdict.sub}</p>
+      </div>
+      <div class="res-section-title">
+        <span>對應術中 / 術後實證試驗對比</span>
+        <span style="font-weight:600;font-size:0.74rem;color:var(--text-muted);">點卡片展開教學細節</span>
+      </div>
+    `;
+
+    html += matched.map(renderTrialCard).join('');
+
+    // Always append quick workflow/anesthesia reference card at bottom of Stage 2
+    html += `
+      <div class="res-section-title" style="margin-top:8px;">
+        <span>血攝室麻醉與流程實證參考（SEGA・DIRECT ANGIO）</span>
+      </div>
+      ${renderTrialCard('SEGA')}
+      ${renderTrialCard('DIRECT ANGIO')}
+    `;
+
+    container.innerHTML = html;
+  }
+
+  // Initial render
+  renderPre();
+</script>
+</body>
+</html>
