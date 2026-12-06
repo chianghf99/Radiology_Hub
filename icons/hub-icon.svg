@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- 滿版深海藍漸層背景 -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1c30"/>
+      <stop offset="52%" stop-color="#163659"/>
+      <stop offset="100%" stop-color="#1e4d7b"/>
+    </linearGradient>
+
+    <!-- 中央放射青藍光暈 -->
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="46%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0a1c30" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 掃描孔徑玻璃底色 -->
+    <radialGradient id="gantryGlass" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#1d4b75" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0b2038" stop-opacity="0.88"/>
+    </radialGradient>
+
+    <!-- 掃描環青白漸層 -->
+    <linearGradient id="ringGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- 大腦填充冰藍漸層 -->
+    <linearGradient id="brainFill" x1="50%" y1="15%" x2="50%" y2="90%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <!-- 大腦外框描邊漸層 -->
+    <linearGradient id="brainStroke" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <!-- 腦血管節點微光濾鏡 -->
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- 左腦半球（以 x=512 為對稱軸） -->
+    <g id="hemi-left">
+      <!-- 半球外輪廓：前額葉 → 顳頂葉外凸 → 枕葉收斂 → 縱裂中線 -->
+      <path d="M 500 308
+               C 452 308, 412 332, 392 366
+               C 362 374, 336 408, 334 448
+               C 314 476, 314 528, 334 562
+               C 332 606, 356 648, 392 666
+               C 408 698, 448 716, 496 710
+               C 502 688, 502 652, 498 614
+               L 498 390
+               C 502 352, 504 324, 500 308 Z"
+            fill="url(#brainFill)"
+            stroke="url(#brainStroke)"
+            stroke-width="14"
+            stroke-linejoin="round"
+            stroke-linecap="round"/>
+
+      <!-- 內部中大腦動脈 / 腦溝脈絡分支 -->
+      <path d="M 492 508
+               C 464 504, 444 488, 424 466
+               C 406 446, 388 438, 366 442"
+            fill="none" stroke="#e0f2fe" stroke-width="10" stroke-linecap="round"/>
+
+      <path d="M 442 482
+               C 438 446, 448 412, 466 382
+               C 472 370, 470 356, 458 346"
+            fill="none" stroke="#7dd3fc" stroke-width="9" stroke-linecap="round"/>
+
+      <path d="M 432 474
+               C 412 492, 386 508, 358 512"
+            fill="none" stroke="#7dd3fc" stroke-width="9" stroke-linecap="round"/>
+
+      <path d="M 490 538
+               C 458 548, 434 574, 418 606
+               C 408 626, 392 634, 376 630"
+            fill="none" stroke="#7dd3fc" stroke-width="9" stroke-linecap="round"/>
+
+      <path d="M 444 566
+               C 450 598, 462 630, 468 662"
+            fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+
+      <!-- 神經與血管節點（Hub 匯聚感） -->
+      <circle cx="442" cy="482" r="11" fill="#ffffff"/>
+      <circle cx="366" cy="442" r="9" fill="#38bdf8" stroke="#ffffff" stroke-width="4"/>
+      <circle cx="458" cy="346" r="8" fill="#7dd3fc" stroke="#ffffff" stroke-width="3.5"/>
+      <circle cx="358" cy="512" r="8" fill="#7dd3fc" stroke="#ffffff" stroke-width="3.5"/>
+      <circle cx="376" cy="630" r="8.5" fill="#38bdf8" stroke="#ffffff" stroke-width="3.5"/>
+      <circle cx="468" cy="662" r="7.5" fill="#7dd3fc" stroke="#ffffff" stroke-width="3.5"/>
+    </g>
+  </defs>
+
+  <!-- 1. 滿版漸層背景（無圓角、無邊框） -->
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" fill="url(#centerGlow)"/>
+
+  <!-- 2. 主視覺群組（置中於安全區） -->
+  <g id="hub-emblem">
+    <!-- 外圍細刻度軌道（CT/MRI Gantry 精密刻度） -->
+    <circle cx="512" cy="512" r="368" fill="none" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="3" stroke-dasharray="6 14"/>
+    <circle cx="512" cy="512" r="348" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="2"/>
+
+    <!-- 掃描孔徑玻璃圓盤 -->
+    <circle cx="512" cy="512" r="316" fill="url(#gantryGlass)" stroke="#7dd3fc" stroke-opacity="0.32" stroke-width="4"/>
+
+    <!-- 右上與左下高亮掃描弧段 -->
+    <path d="M 552 198 A 316 316 0 0 1 826 472" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round" filter="url(#arcGlow)"/>
+    <path d="M 472 826 A 316 316 0 0 1 198 552" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round" filter="url(#arcGlow)"/>
+
+    <!-- 左上與右下輔助弧段 -->
+    <path d="M 224 384 A 316 316 0 0 1 384 224" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 800 640 A 316 316 0 0 1 640 800" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- 上下左右 4 個放射影像定位十字刻度 -->
+    <g stroke="#e0f2fe" stroke-width="10" stroke-linecap="round">
+      <line x1="512" y1="168" x2="512" y2="222"/>
+      <line x1="512" y1="802" x2="512" y2="856"/>
+      <line x1="168" y1="512" x2="222" y2="512"/>
+      <line x1="802" y1="512" x2="856" y2="512"/>
+    </g>
+
+    <!-- 內圈微弱掃描十字輔助線 -->
+    <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2.5">
+      <line x1="512" y1="236" x2="512" y2="788"/>
+      <line x1="236" y1="512" x2="788" y2="512"/>
+    </g>
+
+    <!-- 左右完全對稱之大腦與腦血管節點 -->
+    <g filter="url(#softGlow)">
+      <use href="#hemi-left"/>
+      <use href="#hemi-left" transform="translate(1024, 0) scale(-1, 1)"/>
+    </g>
+
+    <!-- 中央 Corpus Callosum / Hub 核心匯聚節點 -->
+    <circle cx="512" cy="512" r="14" fill="#ffffff" filter="url(#arcGlow)"/>
+    <circle cx="512" cy="512" r="24" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="4"/>
+  </g>
+</svg>

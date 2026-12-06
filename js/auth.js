@@ -142,12 +142,14 @@ function showLoginGate() {
     document.body.innerHTML = '';
     document.body.className = 'auth-gate-active';
 
+    const hubIconUrl = new URL('../icons/hub-icon-192.png', import.meta.url).href;
+
     const container = document.createElement('div');
     container.id = 'auth-gate-container';
 
     container.innerHTML = `
         <div class="auth-card">
-            <div class="auth-logo">🧠</div>
+            <div class="auth-logo"><img src="${hubIconUrl}" alt="Radiology Hub" style="width:76px;height:76px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.2);"></div>
             <h1 class="auth-title">Radiology Hub</h1>
             <p class="auth-subtitle">馬偕神經放射科工具與班表系統</p>
             <button id="auth-login-btn" class="auth-btn-google">

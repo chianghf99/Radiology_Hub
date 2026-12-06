@@ -4,7 +4,7 @@
 // 只要連得上網就必須看到最新版本，快取只在離線時頂替。
 // 改版時請更新 CACHE_VERSION，舊快取會在啟用時清掉。
 
-const CACHE_VERSION = 'radiology-hub-v14';
+const CACHE_VERSION = 'radiology-hub-v15';
 
 // 離線時最低限度要能開啟班表所需的檔案
 const APP_SHELL = [
@@ -22,9 +22,14 @@ const APP_SHELL = [
   './js/schedule-save.js',
   './js/schedule-main.js',
   './manifest.json',
+  './hub-manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/hub-icon.svg',
+  './icons/hub-icon-192.png',
+  './icons/hub-icon-512.png',
+  './icons/hub-apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {

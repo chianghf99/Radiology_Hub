@@ -2,8 +2,19 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Radiology Hub</title>
+    <meta name="theme-color" content="#1a3a5c">
+    <meta name="description" content="馬偕神經放射科工具與班表整合平台">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rad Hub">
+    <link rel="manifest" href="hub-manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/hub-apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="icons/hub-icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/hub-icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/hub-favicon-32.png">
     <link rel="stylesheet" href="css/shared.css">
     <style>
         body {
@@ -26,20 +37,37 @@
             position: relative;
             background-color: var(--primary-color);
             color: white;
-            padding: 40px 20px;
+            padding: calc(40px + env(safe-area-inset-top)) 20px 40px 20px;
             text-align: center;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
+        .header-brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .header-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            flex-shrink: 0;
+        }
+
         #authContainer {
             position: absolute;
-            top: 20px;
+            top: calc(20px + env(safe-area-inset-top));
             right: 20px;
         }
 
         @media (max-width: 600px) {
             header {
-                padding: 30px 20px 70px 20px;
+                padding: calc(30px + env(safe-area-inset-top)) 20px 70px 20px;
             }
             #authContainer {
                 top: auto;
@@ -268,7 +296,10 @@
     <template id="page-content">
 
     <header>
-        <h1>Radiology Hub <span style="font-size: 0.45em; color: rgba(255, 255, 255, 0.7); font-weight: normal; vertical-align: middle;">(Updated: 2026/12/05)</span></h1>
+        <div class="header-brand">
+            <img src="icons/hub-icon-192.png" alt="Radiology Hub" class="header-logo">
+            <h1>Radiology Hub <span style="font-size: 0.45em; color: rgba(255, 255, 255, 0.7); font-weight: normal; vertical-align: middle;">(Updated: 2026/12/06)</span></h1>
+        </div>
         <p>Automated Reporting Tools & Utilities</p>
         <div id="authContainer">
             <button id="loginBtn" class="btn">Google 登入</button>
