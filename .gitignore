@@ -10,3 +10,7 @@ scratch/
 GEMINI.md
 CLAUDE.md
 .claude/
+
+# EVT Scheduler build/deps
+apps/*/node_modules/
+apps/*/dist/

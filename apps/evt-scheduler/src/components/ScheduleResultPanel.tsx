@@ -1,0 +1,409 @@
+import { useState } from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Lock,
+  RefreshCw,
+  Sparkles,
+  Unlock,
+} from 'lucide-react';
+import { buildCalendarGridLayout } from '../excel/calendarLayout';
+import { computeScheduleStats, getTamsuiDoctor, validateAssignment } from '../solver/scheduler';
+import { DayEditPopover } from './DayEditPopover';
+import type {
+  DayConfig,
+  DoctorConfig,
+  FeasibilityIssue,
+  ScheduleSettings,
+  ScheduleSolution,
+} from '../types';
+
+interface Props {
+  doctors: DoctorConfig[];
+  days: DayConfig[];
+  settings: ScheduleSettings;
+  solutions: ScheduleSolution[];
+  activeIdx: number;
+  lockedAssignments: Record<number, string>;
+  diagnostics: FeasibilityIssue[];
+  exhaustedMsg: string | null;
+  isExporting: boolean;
+  onGenerateInitial: () => void;
+  onGenerateNext: () => void;
+  onSelectHistory: (idx: number) => void;
+  onManualChangeDay: (day: number, doctorId: string) => void;
+  onToggleLockDay: (day: number) => void;
+  onClearAllLocks: () => void;
+  onExportExcel: () => void;
+}
+
+const WEEKDAY_COLS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+
+export function ScheduleResultPanel({
+  doctors,
+  days,
+  settings,
+  solutions,
+  activeIdx,
+  lockedAssignments,
+  diagnostics,
+  exhaustedMsg,
+  isExporting,
+  onGenerateInitial,
+  onGenerateNext,
+  onSelectHistory,
+  onManualChangeDay,
+  onToggleLockDay,
+  onClearAllLocks,
+  onExportExcel,
+}: Props) {
+  const [editingDay, setEditingDay] = useState<DayConfig | null>(null);
+
+  const activeSolution = solutions[activeIdx] ?? null;
+  const assignments = activeSolution?.assignments ?? {};
+  const lockedCount = Object.keys(lockedAssignments).length;
+
+  const docMap = new Map(doctors.map((d) => [d.id, d]));
+  const evalResult = activeSolution
+    ? computeScheduleStats(doctors, days, settings, assignments)
+    : null;
+
+  const { grid } = buildCalendarGridLayout(
+    settings.year,
+    settings.month,
+    days,
+    settings.compact5WeekLayout
+  );
+
+  const minWeighted = evalResult
+    ? Math.min(...evalResult.stats.map((s) => s.weightedPoints))
+    : 0;
+  const maxWeighted = evalResult
+    ? Math.max(...evalResult.stats.map((s) => s.weightedPoints))
+    : 0;
+
+  return (
+    <div className="space-y-4">
+      {/* Top Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onGenerateInitial}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-sky-700"
+          >
+            <Sparkles className="h-4 w-4" />
+            {activeSolution ? '重新排班' : '產生班表'}
+          </button>
+
+          {activeSolution && (
+            <button
+              type="button"
+              onClick={onGenerateNext}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-2 text-sm font-bold text-sky-800 hover:bg-sky-100"
+            >
+              <RefreshCw className="h-4 w-4" />
+              換下一組方案
+            </button>
+          )}
+
+          {solutions.length > 1 && (
+            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs">
+              <button
+                type="button"
+                disabled={activeIdx <= 0}
+                onClick={() => onSelectHistory(activeIdx - 1)}
+                className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30"
+                title="上一組方案"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="px-2 font-medium text-slate-700">
+                方案 {activeIdx + 1} / {solutions.length}
+              </span>
+              <button
+                type="button"
+                disabled={activeIdx >= solutions.length - 1}
+                onClick={() => onSelectHistory(activeIdx + 1)}
+                className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30"
+                title="下一組方案"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {lockedCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearAllLocks}
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100"
+            >
+              <Unlock className="h-3.5 w-3.5" />
+              解除鎖定 ({lockedCount})
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          disabled={!activeSolution || isExporting}
+          onClick={onExportExcel}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Download className="h-4 w-4" />
+          {isExporting
+            ? '匯出中...'
+            : `匯出 EVT班${settings.year}${String(settings.month).padStart(2, '0')}.xlsx`}
+        </button>
+      </div>
+
+      {/* Diagnostics / Status Banner */}
+      {diagnostics.length > 0 && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="flex items-center gap-2 font-bold">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            無法排出符合全部硬限制的班表：
+          </div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
+            {diagnostics.map((d, i) => (
+              <li key={i}>{d.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {exhaustedMsg && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+          {exhaustedMsg}
+        </div>
+      )}
+
+      {evalResult && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+            evalResult.hardViolations > 0
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : evalResult.softViolations > 0
+                ? 'border-amber-200 bg-amber-50 text-amber-900'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-medium">
+            {evalResult.hardViolations > 0 ? (
+              <>
+                <AlertCircle className="h-4 w-4 text-red-600" />
+                <span>
+                  目前有 {evalResult.hardViolations} 筆手動覆寫違反硬限制（已在月曆標記警示）
+                </span>
+              </>
+            ) : evalResult.softViolations > 0 ? (
+              <>
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <span>
+                  硬限制全部符合｜有 {evalResult.softViolations} 筆排入軟限制星期
+                </span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <span>全部休假與限制條件符合！點擊任意日期可手動微調或鎖定。</span>
+              </>
+            )}
+          </div>
+          <div className="font-mono font-bold">
+            加權極差：{evalResult.spread}（{minWeighted} ~ {maxWeighted} 點）
+          </div>
+        </div>
+      )}
+
+      {/* Calendar Schedule Preview (mirrors Excel 5-week layout) */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm overflow-x-auto">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-xl font-bold text-slate-900">
+            {settings.year}-{String(settings.month).padStart(2, '0')}月
+          </h2>
+          {!activeSolution && (
+            <span className="text-xs text-slate-500">請於左側確認條件後點擊「產生班表」</span>
+          )}
+        </div>
+
+        <div className="min-w-[640px] border border-slate-400">
+          {/* Header Row */}
+          <div className="grid grid-cols-7 bg-[#FFFF00] text-center text-xs font-bold text-slate-900">
+            {WEEKDAY_COLS.map((w) => (
+              <div key={w} className="border border-slate-400 py-1.5">
+                {w}
+              </div>
+            ))}
+          </div>
+
+          {/* Week Blocks */}
+          {grid.map((weekSlots, wIdx) => (
+            <div key={wIdx} className="grid grid-cols-7">
+              {weekSlots.map((slot, cIdx) => {
+                const cfg = slot.dayCfg;
+                if (!cfg) {
+                  return (
+                    <div key={`${wIdx}-${cIdx}`} className="flex flex-col">
+                      <div className="h-6 border border-slate-400 bg-[#D9D9D9]" />
+                      <div className="flex h-8 items-center justify-center border border-slate-400 bg-white text-xs font-medium text-slate-800">
+                        {slot.isLabelSlot ? '台北' : ''}
+                      </div>
+                      <div className="flex h-7 items-center justify-center border border-slate-400 bg-white text-xs font-medium text-slate-700">
+                        {slot.isLabelSlot ? '淡水' : ''}
+                      </div>
+                    </div>
+                  );
+                }
+
+                const tpId = assignments[cfg.day];
+                const tpDoc = tpId ? docMap.get(tpId) : undefined;
+                const tsDoc = tpDoc ? getTamsuiDoctor(doctors, tpDoc.id) : undefined;
+                const isLocked = Boolean(lockedAssignments[cfg.day]);
+                const elig = tpDoc
+                  ? validateAssignment(tpDoc, settings.year, settings.month, cfg.day)
+                  : null;
+                const hasViolation = elig ? !elig.eligibleHard : false;
+                const hasSoft = elig ? elig.softReasons.length > 0 : false;
+
+                const dateColor =
+                  cfg.type === 'holiday'
+                    ? 'text-red-600 font-bold'
+                    : cfg.type === 'saturday'
+                      ? 'text-emerald-700 font-medium'
+                      : 'text-slate-900';
+
+                return (
+                  <div
+                    key={`${wIdx}-${cIdx}`}
+                    onClick={() => activeSolution && setEditingDay(cfg)}
+                    className={`flex flex-col transition ${
+                      activeSolution ? 'cursor-pointer hover:brightness-95' : ''
+                    }`}
+                  >
+                    <div
+                      className={`relative flex h-6 items-center justify-center border border-slate-400 bg-[#D9D9D9] text-xs ${dateColor}`}
+                    >
+                      <span>{cfg.label ? `${cfg.day}(${cfg.label})` : cfg.day}</span>
+                      {isLocked && (
+                        <Lock
+                          className="absolute right-1 top-1 h-3 w-3 text-amber-700"
+                          aria-label="已鎖定"
+                        />
+                      )}
+                      {hasViolation && (
+                        <AlertCircle
+                          className="absolute left-1 top-1 h-3 w-3 text-red-700"
+                          aria-label="違反硬限制"
+                        />
+                      )}
+                      {!hasViolation && hasSoft && (
+                        <AlertTriangle
+                          className="absolute left-1 top-1 h-3 w-3 text-amber-600"
+                          aria-label="軟限制"
+                        />
+                      )}
+                    </div>
+                    <div
+                      className="flex h-8 items-center justify-center border border-slate-400 text-xs font-semibold text-slate-900"
+                      style={{ backgroundColor: tpDoc ? tpDoc.color : '#FFFFFF' }}
+                    >
+                      {tpDoc?.name ?? ''}
+                    </div>
+                    <div className="flex h-7 items-center justify-center border border-slate-400 bg-white text-xs text-slate-700">
+                      {tsDoc?.name ?? ''}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Weighted Summary Table */}
+      {evalResult && (
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm overflow-x-auto">
+          <h3 className="mb-3 text-sm font-bold text-slate-800">個人班數與加權點數統計（台北主班）</h3>
+          <table className="w-full min-w-[540px] border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-2 text-left font-medium">醫師（淡水搭檔）</th>
+                <th className="py-2 text-center font-medium">平日×{settings.weights.weekday}</th>
+                <th className="py-2 text-center font-medium">週六×{settings.weights.saturday}</th>
+                <th className="py-2 text-center font-medium">假日×{settings.weights.holiday}</th>
+                <th className="py-2 text-center font-medium">Total</th>
+                <th className="py-2 text-center font-medium">加權</th>
+                <th className="py-2 text-center font-medium">段數 / 最長連值</th>
+                <th className="py-2 text-left pl-3 font-medium">均衡度</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {doctors.map((doc) => {
+                const st = evalResult.stats.find((s) => s.doctorId === doc.id);
+                const ts = getTamsuiDoctor(doctors, doc.id);
+                const w = st?.weightedPoints ?? 0;
+                const pct = maxWeighted > 0 ? Math.min(100, (w / maxWeighted) * 100) : 0;
+
+                return (
+                  <tr key={doc.id} className="hover:bg-slate-50">
+                    <td className="py-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="inline-block h-3.5 w-3.5 rounded border border-black/15"
+                          style={{ backgroundColor: doc.color }}
+                        />
+                        <span className="font-bold text-slate-800">{doc.name}</span>
+                        <span className="text-[11px] text-slate-400">({ts?.name})</span>
+                      </div>
+                    </td>
+                    <td className="py-2 text-center font-mono">{st?.weekdayCount ?? 0}</td>
+                    <td className="py-2 text-center font-mono">{st?.saturdayCount ?? 0}</td>
+                    <td className="py-2 text-center font-mono">{st?.holidayCount ?? 0}</td>
+                    <td className="py-2 text-center font-mono font-semibold">
+                      {st?.totalDays ?? 0}
+                    </td>
+                    <td className="py-2 text-center font-mono font-bold text-sky-700">{w}</td>
+                    <td className="py-2 text-center text-slate-600">
+                      {st?.blocks ?? 0} 段 / {st?.maxRunLength ?? 0} 天
+                    </td>
+                    <td className="py-2 pl-3 w-36">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${pct}%`,
+                            backgroundColor: doc.color === '#FFFFFF' ? '#0284c7' : doc.color,
+                          }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {editingDay && activeSolution && (
+        <DayEditPopover
+          dayCfg={editingDay}
+          doctors={doctors}
+          settings={settings}
+          currentDoctorId={assignments[editingDay.day]}
+          isLocked={Boolean(lockedAssignments[editingDay.day])}
+          stats={evalResult?.stats ?? []}
+          onSelectDoctor={(docId) => onManualChangeDay(editingDay.day, docId)}
+          onToggleLock={() => onToggleLockDay(editingDay.day)}
+          onClose={() => setEditingDay(null)}
+        />
+      )}
+    </div>
+  );
+}
