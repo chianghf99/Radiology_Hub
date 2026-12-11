@@ -14,6 +14,7 @@ export interface DoctorConfig {
   fixedOffMode: 'hard' | 'soft';
   shiftPreference: ShiftPreference;
   maxConsecutive: number | null; // null = inherit global
+  defaultBrushMode?: 'unavailable' | 'allowed';
   noteOverride?: string;
 }
 

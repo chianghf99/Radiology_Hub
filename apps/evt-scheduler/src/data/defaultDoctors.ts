@@ -47,6 +47,7 @@ export function createDefaultDoctors(): DoctorConfig[] {
       fixedOffMode: 'hard',
       shiftPreference: 'inherit',
       maxConsecutive: null,
+      defaultBrushMode: 'allowed',
     },
     {
       id: 'doc-4',

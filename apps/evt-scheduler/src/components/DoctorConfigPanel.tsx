@@ -43,6 +43,11 @@ const PREF_LABELS: Record<ShiftPreference, string> = {
   none: '無偏好',
 };
 
+function getDefaultBrushMode(doc: DoctorConfig): 'unavailable' | 'allowed' {
+  if (doc.defaultBrushMode) return doc.defaultBrushMode;
+  return doc.id === 'doc-3' || doc.name === '黃勇評' ? 'allowed' : 'unavailable';
+}
+
 export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(doctors[0]?.id ?? null);
   const [brushModeByDoc, setBrushModeByDoc] = useState<Record<string, 'unavailable' | 'allowed'>>(
@@ -92,7 +97,7 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
   };
 
   const toggleDate = (doc: DoctorConfig, day: number) => {
-    const mode = brushModeByDoc[doc.id] ?? 'unavailable';
+    const mode = brushModeByDoc[doc.id] ?? getDefaultBrushMode(doc);
     if (mode === 'unavailable') {
       const exists = doc.unavailableDays.includes(day);
       const next = exists
@@ -162,7 +167,7 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
         {doctors.map((doc, idx) => {
           const isOpen = expandedId === doc.id;
           const nextDoc = doctors[(idx + 1) % doctors.length];
-          const brushMode = brushModeByDoc[doc.id] ?? 'unavailable';
+          const brushMode = brushModeByDoc[doc.id] ?? getDefaultBrushMode(doc);
 
           const summaryBadges: string[] = [];
           if (doc.allowedDays.length > 0) {
