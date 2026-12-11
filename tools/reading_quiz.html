@@ -777,7 +777,7 @@
       </div>
     </div>
     <div class="hero-title-row">
-      <span class="hero-badge">NR-001</span>
+      <span class="hero-badge" id="heroBadge">NR-001</span>
       <h1>閱片出題工具</h1>
     </div>
     <p class="hero-sub">依中華民國放射線醫學會閱片出題規範，填入命題資料、病史、診斷並匯入影像（支援拖放、TIFF 與 <strong>Ctrl+V 直接貼上截圖</strong>），一鍵產生 16:9 黑底 PowerPoint 題目與答案投影片。</p>
@@ -1089,6 +1089,7 @@
   }
 
   function head() {
+    $("heroBadge").textContent = code(0);
     $("fname").value = fileName();
     $("docW").textContent = hasLatin(S.doc) ? "請標示中文，勿用姓名英文縮寫" : "";
     $("hosW").textContent = hasLatin(S.hos) ? "請標示中文，勿用醫院英文縮寫" : "";
