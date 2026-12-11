@@ -21,7 +21,7 @@ export function createDefaultDoctors(): DoctorConfig[] {
       color: '#00B0F0',
       unavailableDays: [],
       allowedDays: [],
-      fixedOffWeekdays: [],
+      fixedOffWeekdays: [2],
       fixedOffMode: 'hard',
       shiftPreference: 'inherit',
       maxConsecutive: null,

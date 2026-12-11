@@ -29,6 +29,7 @@ import type {
 } from './types';
 
 const STORAGE_KEY = 'evt-scheduler-state-v1';
+const DOCTOR_DEFAULTS_VERSION = 'mmh-doc-v2';
 
 interface MonthSavedRules {
   days?: DayConfig[];
@@ -43,6 +44,7 @@ interface PersistedState {
   settings: ScheduleSettings;
   months: Record<string, MonthSavedRules>;
   holidayDataVersion?: string;
+  doctorDefaultsVersion?: string;
 }
 
 function shouldRefreshCachedMonthDays(ym: string): boolean {
@@ -123,12 +125,21 @@ function loadInitialState(): {
           mRule?.days && mRule.days.length === getDaysInMonth(s.year, s.month)
             ? mRule.days
             : generateDefaultMonthDays(s.year, s.month, s.treatLongWeekendSatAsHoliday);
-        const docs = parsed.doctors.map((d) => ({
-          ...d,
-          unavailableDays: mRule?.docUnavailable?.[d.id] ?? d.unavailableDays ?? [],
-          allowedDays: mRule?.docAllowed?.[d.id] ?? d.allowedDays ?? [],
-          noteOverride: mRule?.docNoteOverride?.[d.id] ?? d.noteOverride,
-        }));
+        const needsDoctorMigration = parsed.doctorDefaultsVersion !== DOCTOR_DEFAULTS_VERSION;
+        const docs = parsed.doctors.map((d) => {
+          const shouldAddTueOff =
+            needsDoctorMigration &&
+            (d.id === 'doc-1' || d.name === '黃俊肇') &&
+            (!d.fixedOffWeekdays || d.fixedOffWeekdays.length === 0);
+          return {
+            ...d,
+            fixedOffWeekdays: shouldAddTueOff ? [2] : (d.fixedOffWeekdays ?? []),
+            fixedOffMode: shouldAddTueOff ? 'hard' : (d.fixedOffMode ?? 'hard'),
+            unavailableDays: mRule?.docUnavailable?.[d.id] ?? d.unavailableDays ?? [],
+            allowedDays: mRule?.docAllowed?.[d.id] ?? d.allowedDays ?? [],
+            noteOverride: mRule?.docNoteOverride?.[d.id] ?? d.noteOverride,
+          };
+        });
         return {
           doctors: docs,
           settings: s,
@@ -198,6 +209,7 @@ export function App() {
         settings,
         months: nextCache,
         holidayDataVersion: HOLIDAY_DATA_VERSION,
+        doctorDefaultsVersion: DOCTOR_DEFAULTS_VERSION,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
