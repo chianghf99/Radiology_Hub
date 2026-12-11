@@ -521,12 +521,7 @@ export function App() {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-600 font-bold text-white shadow-sm">
               EVT
             </div>
-            <div>
-              <h1 className="text-base font-bold text-slate-900">EVT 取栓排班工具</h1>
-              <p className="text-[11px] text-slate-500">
-                Radiology Hub｜自動計算加權平均、淡水輪轉與原版 Excel 匯出
-              </p>
-            </div>
+            <h1 className="text-base font-bold text-slate-900">EVT 取栓排班工具</h1>
           </div>
 
           {/* Month Selector */}
