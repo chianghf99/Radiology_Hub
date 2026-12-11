@@ -35,6 +35,7 @@ interface MonthSavedRules {
   docUnavailable?: Record<string, number[]>;
   docAllowed?: Record<string, number[]>;
   docNoteOverride?: Record<string, string | undefined>;
+  lockedAssignments?: Record<number, string>;
 }
 
 interface PersistedState {
@@ -58,10 +59,34 @@ function ymKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`;
 }
 
+function sanitizeLockedAssignments(
+  raw: Record<number | string, string> | undefined,
+  doctors: DoctorConfig[],
+  maxDay: number
+): Record<number, string> {
+  if (!raw || typeof raw !== 'object') return {};
+  const validDocIds = new Set(doctors.map((d) => d.id));
+  const out: Record<number, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const dayNum = Number(k);
+    if (
+      Number.isInteger(dayNum) &&
+      dayNum >= 1 &&
+      dayNum <= maxDay &&
+      typeof v === 'string' &&
+      validDocIds.has(v)
+    ) {
+      out[dayNum] = v;
+    }
+  }
+  return out;
+}
+
 function loadInitialState(): {
   doctors: DoctorConfig[];
   settings: ScheduleSettings;
   days: DayConfig[];
+  lockedAssignments: Record<number, string>;
   monthsCache: Record<string, MonthSavedRules>;
 } {
   const { year: defY, month: defM } = getNextMonthYM();
@@ -108,6 +133,7 @@ function loadInitialState(): {
           doctors: docs,
           settings: s,
           days,
+          lockedAssignments: sanitizeLockedAssignments(mRule?.lockedAssignments, docs, days.length),
           monthsCache: migratedMonths,
         };
       }
@@ -120,6 +146,7 @@ function loadInitialState(): {
     doctors: createDefaultDoctors(),
     settings: defaultSettings,
     days: generateDefaultMonthDays(defY, defM, true),
+    lockedAssignments: {},
     monthsCache: {},
   };
 }
@@ -136,7 +163,9 @@ export function App() {
 
   const [solutions, setSolutions] = useState<ScheduleSolution[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [lockedAssignments, setLockedAssignments] = useState<Record<number, string>>({});
+  const [lockedAssignments, setLockedAssignments] = useState<Record<number, string>>(
+    initial.lockedAssignments
+  );
   const [diagnostics, setDiagnostics] = useState<FeasibilityIssue[]>([]);
   const [exhaustedMsg, setExhaustedMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -160,6 +189,7 @@ export function App() {
       docUnavailable: Object.fromEntries(doctors.map((d) => [d.id, d.unavailableDays])),
       docAllowed: Object.fromEntries(doctors.map((d) => [d.id, d.allowedDays])),
       docNoteOverride: Object.fromEntries(doctors.map((d) => [d.id, d.noteOverride])),
+      lockedAssignments,
     };
     const nextCache = { ...monthsCache, [key]: updatedMonth };
     try {
@@ -173,7 +203,7 @@ export function App() {
     } catch {
       // ignore storage quota errors
     }
-  }, [doctors, settings, days, monthsCache]);
+  }, [doctors, settings, days, lockedAssignments, monthsCache]);
 
   const switchMonth = (targetYear: number, targetMonth: number) => {
     const curKey = ymKey(settings.year, settings.month);
@@ -182,6 +212,7 @@ export function App() {
       docUnavailable: Object.fromEntries(doctors.map((d) => [d.id, d.unavailableDays])),
       docAllowed: Object.fromEntries(doctors.map((d) => [d.id, d.allowedDays])),
       docNoteOverride: Object.fromEntries(doctors.map((d) => [d.id, d.noteOverride])),
+      lockedAssignments,
     };
     const nextCache = { ...monthsCache, [curKey]: savedCur };
     setMonthsCache(nextCache);
@@ -205,7 +236,9 @@ export function App() {
     );
     setSolutions([]);
     setActiveIdx(0);
-    setLockedAssignments({});
+    setLockedAssignments(
+      sanitizeLockedAssignments(nextSaved?.lockedAssignments, doctors, nextDays.length)
+    );
     setDiagnostics([]);
     setExhaustedMsg(null);
   };
@@ -287,6 +320,12 @@ export function App() {
   };
 
   const handleManualChangeDay = (dayNum: number, doctorId: string) => {
+    const hasSolution = Boolean(solutions[activeIdx]);
+    if (!hasSolution) {
+      // Pre-bind mode before generating a schedule: selecting a doctor binds & locks that day
+      setLockedAssignments((prev) => ({ ...prev, [dayNum]: doctorId }));
+      return;
+    }
     setSolutions((prev) =>
       prev.map((sol, idx) =>
         idx === activeIdx
@@ -302,9 +341,46 @@ export function App() {
     }
   };
 
+  const handleQuickBindDay = (dayNum: number, doctorId: string) => {
+    const isSameLocked = lockedAssignments[dayNum] === doctorId;
+    if (isSameLocked) {
+      setLockedAssignments((prev) => {
+        const copy = { ...prev };
+        delete copy[dayNum];
+        return copy;
+      });
+      return;
+    }
+    setLockedAssignments((prev) => ({ ...prev, [dayNum]: doctorId }));
+    if (solutions[activeIdx]) {
+      setSolutions((prev) =>
+        prev.map((sol, idx) =>
+          idx === activeIdx
+            ? {
+                ...sol,
+                assignments: { ...sol.assignments, [dayNum]: doctorId },
+              }
+            : sol
+        )
+      );
+    }
+  };
+
+  const handleClearLockDay = (dayNum: number) => {
+    setLockedAssignments((prev) => {
+      if (!prev[dayNum]) return prev;
+      const copy = { ...prev };
+      delete copy[dayNum];
+      return copy;
+    });
+  };
+
   const handleToggleLockDay = (dayNum: number) => {
     const activeSol = solutions[activeIdx];
-    if (!activeSol) return;
+    if (!activeSol) {
+      handleClearLockDay(dayNum);
+      return;
+    }
     setLockedAssignments((prev) => {
       if (prev[dayNum]) {
         const copy = { ...prev };
@@ -366,7 +442,7 @@ export function App() {
   };
 
   const handleExportJson = () => {
-    const payload = { doctors, settings, days };
+    const payload = { doctors, settings, days, lockedAssignments };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -385,12 +461,17 @@ export function App() {
         doctors?: DoctorConfig[];
         settings?: ScheduleSettings;
         days?: DayConfig[];
+        lockedAssignments?: Record<number, string>;
       };
+      const nextDocs = Array.isArray(parsed.doctors) ? parsed.doctors : doctors;
+      const nextDays = Array.isArray(parsed.days) ? parsed.days : days;
       if (Array.isArray(parsed.doctors)) setDoctors(parsed.doctors);
       if (parsed.settings) setSettings(parsed.settings);
       if (Array.isArray(parsed.days)) setDays(parsed.days);
       setSolutions([]);
-      setLockedAssignments({});
+      setLockedAssignments(
+        sanitizeLockedAssignments(parsed.lockedAssignments, nextDocs, nextDays.length)
+      );
       showToast(`已載入設定檔 ${file.name}`);
     } catch {
       showToast('設定檔格式錯誤');
@@ -581,6 +662,8 @@ export function App() {
             onGenerateNext={handleGenerateNext}
             onSelectHistory={setActiveIdx}
             onManualChangeDay={handleManualChangeDay}
+            onQuickBindDay={handleQuickBindDay}
+            onClearLockDay={handleClearLockDay}
             onToggleLockDay={handleToggleLockDay}
             onClearAllLocks={() => setLockedAssignments({})}
             onExportExcel={handleExportExcel}

@@ -600,7 +600,7 @@ export function solveSchedule(
     let temp = 1800;
     const cooling = 0.9965;
 
-    for (let step = 0; step < SA_STEPS; step++) {
+    for (let step = 0; step < SA_STEPS && unlockedIndices.length > 0; step++) {
       const r = rng();
 
       if (r < 0.55 || unlockedIndices.length < 2) {

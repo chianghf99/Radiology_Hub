@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Download,
   Lock,
+  Pin,
   RefreshCw,
   Sparkles,
   Unlock,
@@ -36,6 +37,8 @@ interface Props {
   onGenerateNext: () => void;
   onSelectHistory: (idx: number) => void;
   onManualChangeDay: (day: number, doctorId: string) => void;
+  onQuickBindDay: (day: number, doctorId: string) => void;
+  onClearLockDay: (day: number) => void;
   onToggleLockDay: (day: number) => void;
   onClearAllLocks: () => void;
   onExportExcel: () => void;
@@ -57,20 +60,40 @@ export function ScheduleResultPanel({
   onGenerateNext,
   onSelectHistory,
   onManualChangeDay,
+  onQuickBindDay,
+  onClearLockDay,
   onToggleLockDay,
   onClearAllLocks,
   onExportExcel,
 }: Props) {
   const [editingDay, setEditingDay] = useState<DayConfig | null>(null);
+  const [quickBindDocId, setQuickBindDocId] = useState<string | null>(null);
 
   const activeSolution = solutions[activeIdx] ?? null;
-  const assignments = activeSolution?.assignments ?? {};
+  const assignments = activeSolution ? activeSolution.assignments : lockedAssignments;
   const lockedCount = Object.keys(lockedAssignments).length;
 
   const docMap = new Map(doctors.map((d) => [d.id, d]));
+  const activeQuickBindDoc = quickBindDocId ? docMap.get(quickBindDocId) ?? null : null;
   const evalResult = activeSolution
     ? computeScheduleStats(doctors, days, settings, assignments)
     : null;
+  const preBindStats = !activeSolution
+    ? computeScheduleStats(doctors, days, settings, lockedAssignments)
+    : null;
+
+  const lockedCountByDoc = new Map<string, number>();
+  for (const docId of Object.values(lockedAssignments)) {
+    lockedCountByDoc.set(docId, (lockedCountByDoc.get(docId) ?? 0) + 1);
+  }
+
+  const handleCalendarCellClick = (cfg: DayConfig) => {
+    if (activeQuickBindDoc) {
+      onQuickBindDay(cfg.day, activeQuickBindDoc.id);
+      return;
+    }
+    setEditingDay(cfg);
+  };
 
   const { grid } = buildCalendarGridLayout(
     settings.year,
@@ -221,15 +244,87 @@ export function ScheduleResultPanel({
         </div>
       )}
 
+      {!activeSolution && lockedCount > 0 && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+            preBindStats && preBindStats.hardViolations > 0
+              ? 'border-amber-300 bg-amber-50 text-amber-900'
+              : 'border-sky-200 bg-sky-50 text-sky-900'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-medium">
+            <Lock className="h-4 w-4 shrink-0 text-amber-600" />
+            <span>
+              已預先綁定 <strong>{lockedCount}</strong> 天（其餘 {Math.max(0, days.length - lockedCount)} 天將在點「產生班表」時依規則自動分配）
+              {preBindStats && preBindStats.hardViolations > 0
+                ? `｜注意：有 ${preBindStats.hardViolations} 天綁定違反休假/固定星期`
+                : ''}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-600">可繼續點日期調整，或直接按「產生班表」</span>
+        </div>
+      )}
+
       {/* Calendar Schedule Preview (mirrors Excel 5-week layout) */}
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm overflow-x-auto">
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xl font-bold text-slate-900">
             {settings.year}-{String(settings.month).padStart(2, '0')}月
           </h2>
-          {!activeSolution && (
-            <span className="text-xs text-slate-500">請於左側確認條件後點擊「產生班表」</span>
-          )}
+          <span className="text-xs text-slate-500">
+            {activeQuickBindDoc
+              ? `📌 快速綁定模式（${activeQuickBindDoc.name}）：點日期一鍵綁定／再點取消`
+              : activeSolution
+                ? '點擊任意日期可手動微調或鎖定；點上方醫師可快速批次鎖定'
+                : '點擊任意日期可預先指定值班醫師，設定好再點「產生班表」'}
+          </span>
+        </div>
+
+        {/* Pre-bind / Quick-lock Brush Bar */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs">
+          <span className="inline-flex items-center gap-1 font-semibold text-slate-700 mr-1">
+            <Pin className="h-3.5 w-3.5 text-amber-600" />
+            預先綁定：
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuickBindDocId(null)}
+            className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+              !activeQuickBindDoc
+                ? 'border-sky-500 bg-sky-600 text-white shadow-xs'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            逐格選醫師
+          </button>
+          {doctors.map((doc) => {
+            const selected = activeQuickBindDoc?.id === doc.id;
+            const cnt = lockedCountByDoc.get(doc.id) ?? 0;
+            return (
+              <button
+                key={doc.id}
+                type="button"
+                onClick={() => setQuickBindDocId(selected ? null : doc.id)}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-semibold transition ${
+                  selected
+                    ? 'border-amber-500 bg-amber-100 text-amber-950 ring-1 ring-amber-400'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+                title={`點選後直接點擊月曆日期即可快速綁定 ${doc.name}`}
+              >
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-sm border border-black/20"
+                  style={{ backgroundColor: doc.color }}
+                />
+                <span>{doc.name}</span>
+                {cnt > 0 && (
+                  <span className="rounded bg-amber-200/80 px-1 text-[10px] font-bold text-amber-900">
+                    {cnt}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <div className="min-w-[640px] border border-slate-400">
@@ -281,9 +376,9 @@ export function ScheduleResultPanel({
                 return (
                   <div
                     key={`${wIdx}-${cIdx}`}
-                    onClick={() => activeSolution && setEditingDay(cfg)}
-                    className={`flex flex-col transition ${
-                      activeSolution ? 'cursor-pointer hover:brightness-95' : ''
+                    onClick={() => handleCalendarCellClick(cfg)}
+                    className={`group flex flex-col cursor-pointer transition hover:brightness-95 ${
+                      isLocked ? 'ring-1 ring-inset ring-amber-400/70' : ''
                     }`}
                   >
                     <div
@@ -293,7 +388,7 @@ export function ScheduleResultPanel({
                       {isLocked && (
                         <Lock
                           className="absolute right-1 top-1 h-3 w-3 text-amber-700"
-                          aria-label="已鎖定"
+                          aria-label="已綁定鎖定"
                         />
                       )}
                       {hasViolation && (
@@ -313,7 +408,13 @@ export function ScheduleResultPanel({
                       className="flex h-8 items-center justify-center border border-slate-400 text-xs font-semibold text-slate-900"
                       style={{ backgroundColor: tpDoc ? tpDoc.color : '#FFFFFF' }}
                     >
-                      {tpDoc?.name ?? ''}
+                      {tpDoc ? (
+                        tpDoc.name
+                      ) : (
+                        <span className="text-[10px] font-normal text-slate-300 opacity-0 transition group-hover:opacity-100">
+                          {activeQuickBindDoc ? `+ ${activeQuickBindDoc.name}` : '+ 指定'}
+                        </span>
+                      )}
                     </div>
                     <div className="flex h-7 items-center justify-center border border-slate-400 bg-white text-xs text-slate-700">
                       {tsDoc?.name ?? ''}
@@ -391,16 +492,18 @@ export function ScheduleResultPanel({
         </section>
       )}
 
-      {editingDay && activeSolution && (
+      {editingDay && (
         <DayEditPopover
           dayCfg={editingDay}
           doctors={doctors}
           settings={settings}
           currentDoctorId={assignments[editingDay.day]}
           isLocked={Boolean(lockedAssignments[editingDay.day])}
-          stats={evalResult?.stats ?? []}
+          isPreBindMode={!activeSolution}
+          stats={evalResult?.stats ?? preBindStats?.stats ?? []}
           onSelectDoctor={(docId) => onManualChangeDay(editingDay.day, docId)}
           onToggleLock={() => onToggleLockDay(editingDay.day)}
+          onClearPreBind={() => onClearLockDay(editingDay.day)}
           onClose={() => setEditingDay(null)}
         />
       )}
