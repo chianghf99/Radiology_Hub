@@ -12,7 +12,11 @@ import { GlobalPrefPanel } from './components/GlobalPrefPanel';
 import { HolidayCalendarPanel } from './components/HolidayCalendarPanel';
 import { ScheduleResultPanel } from './components/ScheduleResultPanel';
 import { createDefaultDoctors } from './data/defaultDoctors';
-import { generateDefaultMonthDays, getDaysInMonth } from './data/taiwanHolidays';
+import {
+  HOLIDAY_DATA_VERSION,
+  generateDefaultMonthDays,
+  getDaysInMonth,
+} from './data/taiwanHolidays';
 import { exportScheduleToExcel, getExportFilename } from './excel/exporter';
 import { importFromExistingExcel } from './excel/importer';
 import { solveSchedule } from './solver/scheduler';
@@ -37,6 +41,11 @@ interface PersistedState {
   doctors: DoctorConfig[];
   settings: ScheduleSettings;
   months: Record<string, MonthSavedRules>;
+  holidayDataVersion?: string;
+}
+
+function shouldRefreshCachedMonthDays(ym: string): boolean {
+  return ym === '2026-12' || ym.startsWith('2027-') || ym === '2028-01';
 }
 
 function getNextMonthYM(): { year: number; month: number } {
@@ -72,8 +81,19 @@ function loadInitialState(): {
       const parsed = JSON.parse(raw) as PersistedState;
       if (Array.isArray(parsed.doctors) && parsed.doctors.length >= 2 && parsed.settings) {
         const s: ScheduleSettings = { ...defaultSettings, ...parsed.settings };
+        const rawMonths = parsed.months ?? {};
+        const needsHolidayMigration = parsed.holidayDataVersion !== HOLIDAY_DATA_VERSION;
+        const migratedMonths: Record<string, MonthSavedRules> = {};
+        for (const [mKey, mVal] of Object.entries(rawMonths)) {
+          if (needsHolidayMigration && shouldRefreshCachedMonthDays(mKey)) {
+            const { days: _staleDays, ...restRule } = mVal;
+            migratedMonths[mKey] = restRule;
+          } else {
+            migratedMonths[mKey] = mVal;
+          }
+        }
         const key = ymKey(s.year, s.month);
-        const mRule = parsed.months?.[key];
+        const mRule = migratedMonths[key];
         const days =
           mRule?.days && mRule.days.length === getDaysInMonth(s.year, s.month)
             ? mRule.days
@@ -88,7 +108,7 @@ function loadInitialState(): {
           doctors: docs,
           settings: s,
           days,
-          monthsCache: parsed.months ?? {},
+          monthsCache: migratedMonths,
         };
       }
     }
@@ -147,6 +167,7 @@ export function App() {
         doctors,
         settings,
         months: nextCache,
+        holidayDataVersion: HOLIDAY_DATA_VERSION,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {

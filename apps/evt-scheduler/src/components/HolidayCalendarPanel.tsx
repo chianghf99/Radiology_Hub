@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Calendar, RotateCcw, SlidersHorizontal, Tag } from 'lucide-react';
-import { getIsoWeekday } from '../data/taiwanHolidays';
+import { getIsoWeekday, isMmhExactCalendarYear } from '../data/taiwanHolidays';
 import type { DayConfig, DayType, ScheduleSettings } from '../types';
 
 interface Props {
@@ -97,6 +97,11 @@ export function HolidayCalendarPanel({
         <span className="mx-1 font-bold text-red-600">紅=假日(×{settings.weights.holiday})</span>
         ，點標籤可加註如「除夕」
       </p>
+      {isMmhExactCalendarYear(settings.year) && (
+        <p className="mt-1 text-[11px] text-rose-600">
+          已依馬偕醫院 {settings.year - 1911} 年上班日曆套用：粉紅（國定假日／補假）與黃色（停診日）皆等同週日假日加權。
+        </p>
+      )}
 
       <div className="mt-3 grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_HEADERS.map((h) => (
