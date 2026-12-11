@@ -4,6 +4,8 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronUp,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Plus,
   Trash2,
   Users,
@@ -49,12 +51,28 @@ function getDefaultBrushMode(doc: DoctorConfig): 'unavailable' | 'allowed' {
 }
 
 export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors }: Props) {
-  const [expandedId, setExpandedId] = useState<string | null>(doctors[0]?.id ?? null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(
+    () => new Set(doctors[0] ? [doctors[0].id] : [])
+  );
   const [brushModeByDoc, setBrushModeByDoc] = useState<Record<string, 'unavailable' | 'allowed'>>(
     {}
   );
   const [quickInputByDoc, setQuickInputByDoc] = useState<Record<string, string>>({});
   const [quickMsgByDoc, setQuickMsgByDoc] = useState<Record<string, string>>({});
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allExpanded = doctors.length > 0 && doctors.every((d) => expandedIds.has(d.id));
+  const toggleExpandAll = () => {
+    setExpandedIds(allExpanded ? new Set() : new Set(doctors.map((d) => d.id)));
+  };
 
   const firstWd = days.length > 0 ? getIsoWeekday(year, month, 1) : 1;
   const leadingBlanks = firstWd - 1;
@@ -87,13 +105,18 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
       maxConsecutive: null,
     };
     onChangeDoctors([...doctors, newDoc]);
-    setExpandedId(newId);
+    setExpandedIds((prev) => new Set(prev).add(newId));
   };
 
   const removeDoctor = (id: string) => {
     if (doctors.length <= 2) return;
     onChangeDoctors(doctors.filter((d) => d.id !== id));
-    if (expandedId === id) setExpandedId(null);
+    setExpandedIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   };
 
   const toggleDate = (doc: DoctorConfig, day: number) => {
@@ -149,14 +172,33 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
           <Users className="h-4 w-4 text-sky-600" />
           <h2 className="text-sm font-bold text-slate-800">醫師名單、淡水輪轉順序與個別條件</h2>
         </div>
-        <button
-          type="button"
-          onClick={addDoctor}
-          className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-700"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          新增醫師
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleExpandAll}
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          >
+            {allExpanded ? (
+              <>
+                <ChevronsDownUp className="h-3.5 w-3.5" />
+                全部收合
+              </>
+            ) : (
+              <>
+                <ChevronsUpDown className="h-3.5 w-3.5" />
+                全部展開
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={addDoctor}
+            className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-700"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            新增醫師
+          </button>
+        </div>
       </div>
 
       <p className="mt-2 text-xs text-slate-500">
@@ -165,7 +207,7 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
 
       <div className="mt-3 space-y-2">
         {doctors.map((doc, idx) => {
-          const isOpen = expandedId === doc.id;
+          const isOpen = expandedIds.has(doc.id);
           const nextDoc = doctors[(idx + 1) % doctors.length];
           const brushMode = brushModeByDoc[doc.id] ?? getDefaultBrushMode(doc);
 
@@ -195,7 +237,7 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
               }`}
             >
               <div
-                onClick={() => setExpandedId(isOpen ? null : doc.id)}
+                onClick={() => toggleExpand(doc.id)}
                 className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5"
               >
                 <div className="flex min-w-0 items-center gap-2">
