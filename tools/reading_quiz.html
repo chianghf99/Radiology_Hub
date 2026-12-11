@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>閱片出題工具 | Radiology Hub</title>
+  <link rel="manifest" href="../hub-manifest.json">
+  <link rel="apple-touch-icon" href="../icons/hub-apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/hub-favicon-32.png">
+  <meta name="theme-color" content="#1a3a5c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-dark: #10263e;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-sub: #f8fafc;
+      --ink: #0f172a;
+      --mute: #64748b;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --y: #ffe600;
+      --err: #dc2626;
+      --ok: #15803d;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1115;
+      --panel: #1a1d24;
+      --panel-sub: #14171d;
+      --ink: #f1f5f9;
+      --mute: #94a3b8;
+      --line: #334155;
+      --line-soft: #262c38;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --err: #f87171;
+      --ok: #4ade80;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; min-width: 0; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      padding-bottom: 92px;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3 { line-height: 1.2; margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    input, select, textarea {
+      font-size: 15px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      width: 100%;
+      min-height: 42px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    input[readonly] {
+      background: var(--panel-sub);
+      color: var(--mute);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    label > span {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 max(3vw, 16px);
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 0 18px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .back-home {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .back-home:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #d1fae5;
+    }
+
+    .privacy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-badge {
+      background: var(--y);
+      color: #000;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 2px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar h1 {
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+      font-size: 14px;
+      max-width: 72ch;
+    }
+
+    /* ── Rules collapsible ── */
+    .rules-box {
+      margin-top: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .rules-box summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--y);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rules-box summary::-webkit-details-marker { display: none; }
+    .rules-box summary::after { content: "展開 ▾"; font-size: 12px; font-weight: 500; color: #cbd5e1; }
+    .rules-box[open] summary::after { content: "收合 ▴"; }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rules-col {
+      padding-top: 12px;
+    }
+
+    .rules-col h3 {
+      font-size: 15px;
+      color: var(--y);
+      margin-bottom: 8px;
+    }
+
+    .rules-col ol {
+      margin: 0;
+      padding-left: 1.35em;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    .rules-col li { margin: 2px 0; }
+
+    .codes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .codes-list b {
+      display: inline-block;
+      min-width: 2.5em;
+      color: var(--y);
+    }
+
+    .rules-note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 8px 0 0;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--panel-sub);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.pri {
+      background: #111827;
+      color: var(--y);
+      border-color: #111827;
+      font-weight: 700;
+    }
+
+    .btn.pri:hover:not(:disabled) {
+      background: #000000;
+      border-color: #000000;
+    }
+
+    .btn.ghost {
+      background: transparent;
+    }
+
+    .btn.sm {
+      min-height: 30px;
+      padding: 3px 10px;
+      font-size: 13px;
+    }
+
+    /* ── Basic info section ── */
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    :root[data-theme="dark"] .section-head h2 {
+      color: #f8fafc;
+    }
+
+    .paste-tip {
+      font-size: 13px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-grid .w2 { grid-column: span 2; }
+
+    .hint {
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 4px;
+    }
+
+    .warn {
+      font-size: 12px;
+      color: var(--err);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .prog {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bar {
+      flex: 1 1 220px;
+      height: 10px;
+      background: var(--line-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    :root[data-theme="dark"] .bar i {
+      background: var(--y);
+    }
+
+    /* ── Question cards ── */
+    .qs {
+      display: grid;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .q {
+      background: var(--panel);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .qh {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--panel-sub);
+      flex-wrap: wrap;
+    }
+
+    .qh .lab {
+      background: var(--y);
+      color: #000;
+      font-weight: 900;
+      padding: 2px 10px;
+      font-size: 18px;
+      border-radius: 4px;
+    }
+
+    .qh .sp { flex: 1; }
+
+    .qb {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 20px;
+      padding: 16px;
+    }
+
+    .f {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .f .full { grid-column: 1 / -1; }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg button {
+      flex: 1;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: #111827;
+      color: var(--y);
+      border-color: #111827;
+      font-weight: 700;
+    }
+
+    /* ── Slide image slots + Ctrl+V target ── */
+    .slots {
+      display: grid;
+      gap: 10px;
+    }
+
+    .slot {
+      border: 1.5px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--panel-sub);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .slot.active-paste {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+
+    .slot.drag {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .slot-head {
+      font-size: 13px;
+      color: var(--mute);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slot-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .paste-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .slot-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .th {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .th img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .th button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      cursor: pointer;
+      line-height: 1;
+      font-size: 14px;
+    }
+
+    .th button:hover {
+      background: #dc2626;
+    }
+
+    .add {
+      width: 68px;
+      height: 68px;
+      border: 1.5px dashed var(--line);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 26px;
+      color: var(--mute);
+      background: var(--panel);
+    }
+
+    .add:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .add input { display: none; }
+
+    /* ── Live 16:9 lightbox previews ── */
+    .prev {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .sl {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      color: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      container-type: inline-size;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      border: 1px solid #1e293b;
+    }
+
+    .sl .lb {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: #ffff00;
+      color: #000;
+      font-size: 3.6cqw;
+      line-height: 1.15;
+      padding: 0 0.3em;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .sl .hx {
+      position: absolute;
+      top: 0;
+      right: 1.5cqw;
+      font-size: 2.9cqw;
+      line-height: 1.15;
+      overflow: hidden;
+      max-height: 16cqw;
+    }
+
+    .sl .im {
+      position: absolute;
+      left: 1.5cqw;
+      right: 1.5cqw;
+      top: 18cqw;
+      bottom: 3cqw;
+      display: flex;
+      gap: 0.8cqw;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sl .im img {
+      min-width: 0;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      flex: 1 1 0;
+      height: 100%;
+    }
+
+    .sl .ans {
+      position: absolute;
+      left: 8cqw;
+      right: 3cqw;
+      top: 9.5cqw;
+      font-size: 2.65cqw;
+      line-height: 1.45;
+      list-style: disc;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sl .ph {
+      color: #64748b;
+      font-size: 2.35cqw;
+      text-align: center;
+      padding: 0 4cqw;
+    }
+
+    .qw {
+      font-size: 13px;
+      color: var(--err);
+      padding: 0 16px 12px;
+      font-weight: 500;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      border: 1.5px dashed var(--line);
+      border-radius: 12px;
+      color: var(--mute);
+      background: var(--panel);
+    }
+
+    /* ── Sticky footer bar ── */
+    .foot {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid var(--line);
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(8px);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="dark"] .foot {
+      background: rgba(26, 29, 36, 0.95);
+    }
+
+    .foot-inner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .foot-status {
+      flex: 1 1 280px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .msg.e { color: var(--err); font-weight: 600; }
+    .msg.o { color: var(--ok); font-weight: 600; }
+
+    .target-note {
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    @media (max-width: 920px) {
+      .qb { grid-template-columns: minmax(0, 1fr); }
+      .rules-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 780px) {
+      .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: minmax(0, 1fr); }
+      .info-grid .w2 { grid-column: auto; }
+      .f { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-row">
+      <a class="back-home" href="../index.html">← 返回 Radiology Hub</a>
+      <div class="topbar-actions">
+        <span class="privacy-pill"><span class="privacy-dot"></span>純本機瀏覽器處理・影像絕不上傳</span>
+        <button class="theme-btn" id="themeBtn" type="button">🌙 讀片室暗色</button>
+      </div>
+    </div>
+    <div class="hero-title-row">
+      <span class="hero-badge">NR-001</span>
+      <h1>閱片出題工具</h1>
+    </div>
+    <p class="hero-sub">依中華民國放射線醫學會閱片出題規範，填入命題資料、病史、診斷並匯入影像（支援拖放、TIFF 與 <strong>Ctrl+V 直接貼上截圖</strong>），一鍵產生 16:9 黑底 PowerPoint 題目與答案投影片。</p>
+
+    <details class="rules-box">
+      <summary>📖 學會出題說明（2023.11.01 修正）與次專科編碼原則</summary>
+      <div class="rules-grid">
+        <div class="rules-col">
+          <h3>出題說明（2023.11.01 修正）</h3>
+          <ol>
+            <li>閱片出題以 PowerPoint 軟體為主，投影片大小格式為 16:9</li>
+            <li>中文字型：微軟正黑體／標楷體；英文字型：微軟正黑體／Times New Roman</li>
+            <li>圖片的影像品質建議為 300 dpi</li>
+            <li>圖片為 TIFF 格式</li>
+            <li>每張投影片，最多只可出現 4 張圖片</li>
+            <li>每題最多只允許 3 張投影片</li>
+            <li>提供考題前，先請指導醫師確認，並標示題目難易度（難／中／易）</li>
+            <li>每個次專科題目為單獨檔案，不用將所有考題合併</li>
+            <li>閱片試題內容需包含簡易病史及答案</li>
+            <li>準醫學中心以上醫院請提供每一類別各五題；區域醫院以上醫院請提供每一類別各三題</li>
+            <li>出題醫院、命題醫師請標示中文，勿標示英文縮寫</li>
+          </ol>
+          <p class="rules-note">※ 本工具輸出：題目頁為黑底、左上黃底標籤「編號 (頁/總頁)」、旁為病史、下方影像；每題最後附 8 項資料答案頁，字型為微軟正黑體。支援 TIFF、JPG、PNG 與剪貼簿截圖貼上。</p>
+        </div>
+        <div class="rules-col">
+          <h3>次專科編碼原則</h3>
+          <ul class="codes-list">
+            <li><b>NR</b>神經放射</li><li><b>CH</b>胸腔放射</li><li><b>GI</b>腸胃放射</li>
+            <li><b>MS</b>骨骼肌肉</li><li><b>GU</b>泌尿放射</li><li><b>CV</b>心臟血管</li>
+            <li><b>US</b>超音波</li><li><b>PE</b>小兒放射</li><li><b>BR</b>乳房影像</li>
+          </ul>
+          <p class="rules-note">出題編號格式：代碼-三位數，例如 NR-001、CH-001。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="section-card">
+    <div class="section-head">
+      <h2>命題資料</h2>
+      <span class="paste-tip">💡 點選任一題目投影片區塊後，可直接按 Ctrl+V（Mac：⌘+V）貼上 PACS 截圖</span>
+    </div>
+    <div class="info-grid">
+      <label>
+        <span>命題醫師（中文姓名）</span>
+        <input id="doc" placeholder="請輸入命題醫師中文姓名" autocomplete="name">
+        <div class="warn" id="docW"></div>
+      </label>
+      <label class="w2">
+        <span>出題醫院（中文全名）</span>
+        <input id="hos" placeholder="請輸入出題醫院中文全名">
+        <div class="warn" id="hosW"></div>
+      </label>
+      <label>
+        <span>醫院層級</span>
+        <select id="lvl">
+          <option value="5">準醫學中心以上（每類 5 題）</option>
+          <option value="3">區域醫院以上（每類 3 題）</option>
+        </select>
+      </label>
+      <label>
+        <span>次專科</span>
+        <select id="sub"></select>
+      </label>
+      <label>
+        <span>起始編號</span>
+        <input id="start" type="number" min="1" max="999" value="1" inputmode="numeric">
+        <div class="hint">第一題編號，之後自動遞增</div>
+      </label>
+      <label class="w2">
+        <span>匯出檔名</span>
+        <input id="fname" readonly tabindex="-1">
+      </label>
+    </div>
+    <div class="prog">
+      <strong id="progT">0 / 5 題</strong>
+      <div class="bar"><i id="progB" style="width:0"></i></div>
+      <span class="hint" id="progH"></span>
+    </div>
+  </section>
+
+  <div class="qs" id="qs"></div>
+  <div style="margin-top: 18px;">
+    <button class="btn" id="addQ" type="button">＋ 新增一題</button>
+  </div>
+</main>
+
+<div class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-status">
+      <div class="msg" id="msg" role="status">資料僅存在本機瀏覽器，不會上傳。影像在重新整理後需重新匯入或貼上。</div>
+      <div class="target-note" id="pasteTargetNote">目前 Ctrl+V 貼上目標：NR-001 題目投影片 1</div>
+    </div>
+    <button class="btn ghost" id="clr" type="button">清除此次專科</button>
+    <button class="btn pri" id="exp" type="button">匯出 PowerPoint (.pptx)</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+(() => {
+  const SUBS = [
+    ["NR", "神經放射"], ["CH", "胸腔放射"], ["GI", "腸胃放射"],
+    ["MS", "骨骼肌肉"], ["GU", "泌尿放射"], ["CV", "心臟血管"],
+    ["US", "超音波"], ["PE", "小兒放射"], ["BR", "乳房影像"]
+  ];
+
+  const STORAGE_KEY = "radhub_reading_quiz_v1";
+  const THEME_KEY = "radhub_reading_quiz_theme";
+  const DEFAULT_HOSPITAL = "台北淡水馬偕紀念醫院";
+  const DEFAULT_SUB = "NR";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[c]));
+
+  let uid = 1;
+  const blank = () => ({
+    id: "q" + (uid++) + "_" + Math.random().toString(36).slice(2, 6),
+    diff: "中",
+    sex: "Male",
+    age: "",
+    hx: "",
+    qt: "",
+    dx: "",
+    slides: [[]]
+  });
+
+  function loadState() {
+    const fallback = {
+      doc: "",
+      hos: DEFAULT_HOSPITAL,
+      lvl: "5",
+      sub: DEFAULT_SUB,
+      start: {},
+      qs: {}
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      const state = {
+        doc: typeof parsed.doc === "string" ? parsed.doc : "",
+        hos: typeof parsed.hos === "string" ? parsed.hos : DEFAULT_HOSPITAL,
+        lvl: parsed.lvl === "3" ? "3" : "5",
+        sub: SUBS.some((s) => s[0] === parsed.sub) ? parsed.sub : DEFAULT_SUB,
+        start: parsed.start && typeof parsed.start === "object" ? parsed.start : {},
+        qs: {}
+      };
+      if (parsed.qs && typeof parsed.qs === "object") {
+        for (const [k, arr] of Object.entries(parsed.qs)) {
+          if (!Array.isArray(arr)) continue;
+          state.qs[k] = arr.map((item) => ({
+            id: "q" + (uid++) + "_" + Math.random().toString(36).slice(2, 6),
+            diff: ["難", "中", "易"].includes(item.diff) ? item.diff : "中",
+            sex: item.sex === "Female" ? "Female" : "Male",
+            age: item.age ?? "",
+            hx: item.hx ?? "",
+            qt: item.qt ?? "",
+            dx: item.dx ?? "",
+            slides: Array.from({ length: Math.max(1, Math.min(3, Number(item.slideCount) || 1)) }, () => [])
+          }));
+        }
+      }
+      return state;
+    } catch {
+      return fallback;
+    }
+  }
+
+  const S = loadState();
+  // Active paste target: { qIndex, slideIndex }
+  let activeTarget = { qIndex: 0, slideIndex: 0 };
+
+  function list() {
+    if (!S.qs[S.sub] || !S.qs[S.sub].length) S.qs[S.sub] = [blank()];
+    return S.qs[S.sub];
+  }
+
+  function st() {
+    const n = parseInt(S.start[S.sub], 10);
+    return Number.isFinite(n) && n >= 1 && n <= 999 ? n : 1;
+  }
+
+  function code(i) {
+    return `${S.sub}-${String(st() + i).padStart(3, "0")}`;
+  }
+
+  function filled(q) {
+    return q.slides.filter((s) => s.length > 0);
+  }
+
+  function ageTxt(q) {
+    const a = String(q.age ?? "").trim();
+    return a ? `${a} 歲` : "";
+  }
+
+  function autoQ(q) {
+    const a = String(q.age ?? "").trim();
+    const head = a ? `${a} y/o ${q.sex}` : q.sex;
+    const h = q.hx.trim();
+    return h ? `${head}, ${h}` : head;
+  }
+
+  function qText(q) {
+    return q.qt.trim() || autoQ(q);
+  }
+
+  function hasLatin(s) {
+    return /[A-Za-z]/.test(s);
+  }
+
+  function save() {
+    try {
+      const stripped = {};
+      for (const [k, arr] of Object.entries(S.qs)) {
+        stripped[k] = arr.map((q) => ({
+          diff: q.diff,
+          sex: q.sex,
+          age: q.age,
+          hx: q.hx,
+          qt: q.qt,
+          dx: q.dx,
+          slideCount: q.slides.length
+        }));
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        doc: S.doc,
+        hos: S.hos,
+        lvl: S.lvl,
+        sub: S.sub,
+        start: S.start,
+        qs: stripped
+      }));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function clampTarget() {
+    const L = list();
+    if (!L.length) {
+      activeTarget = { qIndex: 0, slideIndex: 0 };
+      return;
+    }
+    if (activeTarget.qIndex >= L.length) activeTarget.qIndex = L.length - 1;
+    if (activeTarget.qIndex < 0) activeTarget.qIndex = 0;
+    const slides = L[activeTarget.qIndex].slides;
+    if (activeTarget.slideIndex >= slides.length) activeTarget.slideIndex = slides.length - 1;
+    if (activeTarget.slideIndex < 0) activeTarget.slideIndex = 0;
+  }
+
+  function updatePasteTargetUI() {
+    clampTarget();
+    const L = list();
+    document.querySelectorAll(".slot").forEach((el) => {
+      const qi = Number(el.closest(".q")?.dataset.i);
+      const si = Number(el.dataset.k);
+      const isAct = qi === activeTarget.qIndex && si === activeTarget.slideIndex;
+      el.classList.toggle("active-paste", isAct);
+      const badge = el.querySelector(".paste-badge");
+      if (badge) badge.style.display = isAct ? "inline-block" : "none";
+    });
+    if (L.length) {
+      $("pasteTargetNote").textContent =
+        `目前 Ctrl+V 貼上目標：${code(activeTarget.qIndex)} 題目投影片 ${activeTarget.slideIndex + 1}`;
+    } else {
+      $("pasteTargetNote").textContent = "尚無題目";
+    }
+  }
+
+  function setActiveTarget(qIndex, slideIndex) {
+    activeTarget = { qIndex, slideIndex };
+    updatePasteTargetUI();
+  }
+
+  // Theme toggle
+  function applyTheme(mode) {
+    if (mode === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      $("themeBtn").textContent = "☀️ 亮色模式";
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      $("themeBtn").textContent = "🌙 讀片室暗色";
+    }
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  $("themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // Populate subspecialties
+  $("sub").innerHTML = SUBS.map(([c, n]) => `<option value="${c}">${c} ${n}</option>`).join("");
+  $("doc").value = S.doc;
+  $("hos").value = S.hos;
+  $("lvl").value = S.lvl;
+  $("sub").value = S.sub;
+  $("start").value = st();
+
+  function fileName() {
+    const subName = SUBS.find((s) => s[0] === S.sub)[1];
+    return `${S.sub}_${subName}_${S.hos.trim() || "出題醫院"}_${S.doc.trim() || "命題醫師"}.pptx`
+      .replace(/[^\p{L}\p{N} ._-]/gu, "");
+  }
+
+  function head() {
+    $("fname").value = fileName();
+    $("docW").textContent = hasLatin(S.doc) ? "請標示中文，勿用姓名英文縮寫" : "";
+    $("hosW").textContent = hasLatin(S.hos) ? "請標示中文，勿用醫院英文縮寫" : "";
+    const need = Number(S.lvl);
+    const have = list().filter((q) => q.dx.trim() && filled(q).length).length;
+    $("progT").textContent = `${have} / ${need} 題`;
+    $("progB").style.width = `${Math.min(100, (have / need) * 100)}%`;
+    const subName = SUBS.find((s) => s[0] === S.sub)[1];
+    $("progH").textContent = have >= need
+      ? "已達建議題數"
+      : `${subName}還差 ${need - have} 題（需有影像與診斷才算完成）`;
+  }
+
+  function ansLines(q, i) {
+    return [
+      `出題編號：${code(i)}`,
+      `出題醫院：${S.hos.trim()}`,
+      `命題醫師：${S.doc.trim()}`,
+      `難易度：${q.diff}`,
+      `性別：${q.sex}`,
+      `年齡：${ageTxt(q)}`,
+      `主訴或重要病史或物理檢查：${q.hx.trim()}`,
+      `診斷：${q.dx.trim()}`
+    ];
+  }
+
+  function qPreview(q, i) {
+    const sl = filled(q);
+    const n = sl.length || 1;
+    const out = [];
+    (sl.length ? sl : [[]]).forEach((imgs, k) => {
+      const leftPct = (code(i).length + 6) * 2.05 + 1.5;
+      out.push(
+        `<div class="sl">` +
+          `<div class="lb">${esc(code(i))} (${k + 1}/${n})</div>` +
+          `<div class="hx" style="left:${leftPct}cqw">${esc(qText(q))}</div>` +
+          `<div class="im">${imgs.length
+            ? imgs.map((m) => `<img src="${m.src}" alt="">`).join("")
+            : '<span class="ph">拖放檔案、點「＋」或按 Ctrl+V 貼上截圖</span>'}</div>` +
+        `</div>`
+      );
+    });
+    out.push(
+      `<div class="sl">` +
+        `<div class="lb">${esc(code(i))} 答案</div>` +
+        `<ul class="ans">${ansLines(q, i).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
+      `</div>`
+    );
+    return out.join("");
+  }
+
+  function qWarn(q) {
+    const w = [];
+    if (!String(q.age).trim()) w.push("年齡");
+    if (!q.hx.trim()) w.push("病史");
+    if (!q.dx.trim()) w.push("診斷");
+    if (!filled(q).length) w.push("影像");
+    return w.length ? `尚未填：${w.join("、")}` : "";
+  }
+
+  function render() {
+    clampTarget();
+    const L = list();
+    $("qs").innerHTML = L.length
+      ? L.map((q, i) => `
+        <article class="q" data-i="${i}">
+          <div class="qh">
+            <span class="lab">${esc(code(i))}</span>
+            <strong>第 ${i + 1} 題</strong>
+            <span class="sp"></span>
+            <button class="btn ghost sm" data-a="up" type="button" ${i ? "" : "disabled"} aria-label="上移">↑</button>
+            <button class="btn ghost sm" data-a="down" type="button" ${i < L.length - 1 ? "" : "disabled"} aria-label="下移">↓</button>
+            <button class="btn ghost sm" data-a="del" type="button">刪除</button>
+          </div>
+          <div class="qb">
+            <div class="f">
+              <div class="full">
+                <span class="hint" style="display:block;margin-bottom:4px">難易度（請指導醫師確認）</span>
+                <div class="seg">
+                  ${["難", "中", "易"].map((d) =>
+                    `<button type="button" data-a="diff" data-v="${d}" aria-pressed="${q.diff === d}">${d}</button>`
+                  ).join("")}
+                </div>
+              </div>
+              <div>
+                <span class="hint" style="display:block;margin-bottom:4px">性別</span>
+                <div class="seg">
+                  ${["Male", "Female"].map((g) =>
+                    `<button type="button" data-a="sex" data-v="${g}" aria-pressed="${q.sex === g}">${g}</button>`
+                  ).join("")}
+                </div>
+              </div>
+              <label>
+                <span>年齡（歲）</span>
+                <input data-k="age" type="number" min="0" max="120" inputmode="numeric" value="${esc(q.age)}" placeholder="例：58">
+              </label>
+              <div></div>
+              <label class="full">
+                <span>主訴或重要病史或物理檢查（英文）</span>
+                <textarea data-k="hx" placeholder="例：Sudden onset right-sided weakness for 2 hours">${esc(q.hx)}</textarea>
+              </label>
+              <label class="full">
+                <span>題目頁敘述（留空自動組合「年齡 y/o 性別, 病史」）</span>
+                <input data-k="qt" value="${esc(q.qt)}" placeholder="${esc(autoQ(q))}">
+              </label>
+              <label class="full">
+                <span>診斷－答案</span>
+                <input data-k="dx" value="${esc(q.dx)}" placeholder="例：Acute left MCA infarction">
+              </label>
+              <div class="full slots">
+                ${q.slides.map((s, k) => {
+                  const isAct = i === activeTarget.qIndex && k === activeTarget.slideIndex;
+                  return `
+                    <div class="slot ${isAct ? "active-paste" : ""}" data-k="${k}" tabindex="0">
+                      <div class="slot-head">
+                        <span class="slot-title">
+                          題目投影片 ${k + 1}　${s.length}/4 張
+                          <span class="paste-badge" style="display:${isAct ? "inline-block" : "none"}">Ctrl+V 貼上目標</span>
+                        </span>
+                        <span class="slot-tools">
+                          <button class="btn ghost sm" type="button" data-a="paste" data-s="${k}" title="從剪貼簿貼上截圖">📋 貼上截圖</button>
+                          ${q.slides.length > 1
+                            ? `<button class="btn ghost sm" type="button" data-a="rmslide" data-s="${k}">移除此頁</button>`
+                            : ""}
+                        </span>
+                      </div>
+                      ${s.map((m, j) => `
+                        <div class="th">
+                          <img src="${m.src}" alt="${esc(m.name)}" title="${esc(m.name)} (${m.w}×${m.h})">
+                          <button type="button" data-a="rmimg" data-s="${k}" data-j="${j}" aria-label="移除影像">×</button>
+                        </div>
+                      `).join("")}
+                      ${s.length < 4
+                        ? `<label class="add" title="點選匯入影像（或直接拖放／Ctrl+V 貼上）">＋<input type="file" multiple accept="image/*,.tif,.tiff" data-s="${k}"></label>`
+                        : ""}
+                    </div>
+                  `;
+                }).join("")}
+                ${q.slides.length < 3
+                  ? `<button class="btn ghost sm" type="button" data-a="addslide">＋ 增加題目投影片（最多 3 張）</button>`
+                  : ""}
+              </div>
+            </div>
+            <div class="prev" id="pv${q.id}">${qPreview(q, i)}</div>
+          </div>
+          <div class="qw" id="qw${q.id}">${qWarn(q)}</div>
+        </article>
+      `).join("")
+      : `<div class="empty">尚無題目，按「＋ 新增一題」開始。</div>`;
+    head();
+    updatePasteTargetUI();
+  }
+
+  function refresh(i) {
+    const q = list()[i];
+    if (!q) return;
+    const qi = document.querySelector(`.q[data-i="${i}"] [data-k="qt"]`);
+    if (qi) qi.placeholder = autoQ(q);
+    const pv = $("pv" + q.id);
+    if (pv) pv.innerHTML = qPreview(q, i);
+    const qw = $("qw" + q.id);
+    if (qw) qw.textContent = qWarn(q);
+    head();
+  }
+
+  /* ── Image loading (TIFF decoded via UTIF + standard image normalization) ── */
+  let utifPromise = null;
+  function loadScript(u) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = u;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function tiffToPng(buf) {
+    if (!utifPromise) {
+      utifPromise = loadScript("https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js")
+        .then(() => loadScript("https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"));
+    }
+    await utifPromise;
+    const ifds = UTIF.decode(buf);
+    UTIF.decodeImage(buf, ifds[0]);
+    const rgba = UTIF.toRGBA8(ifds[0]);
+    const c = document.createElement("canvas");
+    c.width = ifds[0].width;
+    c.height = ifds[0].height;
+    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), c.width, c.height), 0, 0);
+    return c.toDataURL("image/png");
+  }
+
+  const readURL = (f) => new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(f);
+  });
+
+  const dims = (src) => new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve([im.naturalWidth, im.naturalHeight]);
+    im.onerror = reject;
+    im.src = src;
+  });
+
+  async function toImg(f, fallbackName = "pasted_image.png") {
+    const name = f.name || fallbackName;
+    let src;
+    if (/\.tiff?$/i.test(name) || f.type === "image/tiff") {
+      src = await tiffToPng(await f.arrayBuffer());
+    } else {
+      src = await readURL(f);
+      if (!/^data:image\/(png|jpeg|gif)/.test(src)) {
+        const [w, h] = await dims(src);
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const im = new Image();
+        im.src = src;
+        await im.decode();
+        c.getContext("2d").drawImage(im, 0, 0);
+        src = c.toDataURL("image/png");
+      }
+    }
+    const [w, h] = await dims(src);
+    return { name, src, w, h };
+  }
+
+  function say(t, cls = "") {
+    $("msg").textContent = t;
+    $("msg").className = "msg " + cls;
+  }
+
+  async function addFiles(qIdx, slideIdx, files, sourceLabel = "匯入") {
+    const L = list();
+    const q = L[qIdx];
+    if (!q) return;
+    let k = Math.max(0, Math.min(slideIdx, q.slides.length - 1));
+    const warns = [];
+    let added = 0;
+
+    for (const f of files) {
+      let s = q.slides[k];
+      if (s.length >= 4) {
+        if (q.slides.length < 3 && k === q.slides.length - 1) {
+          q.slides.push([]);
+          k++;
+          s = q.slides[k];
+        } else {
+          warns.push(`${f.name || "圖片"}：此頁已滿 4 張（每題最多 3 頁）`);
+          continue;
+        }
+      }
+      try {
+        const m = await toImg(f, `screenshot_${Date.now()}.png`);
+        s.push(m);
+        added++;
+        if (Math.max(m.w, m.h) < 800) {
+          warns.push(`${m.name} 解析度偏低（${m.w}×${m.h}）`);
+        }
+      } catch {
+        warns.push(`${f.name || "圖片"} 無法讀取`);
+      }
+    }
+
+    activeTarget = { qIndex: qIdx, slideIndex: k };
+    save();
+    render();
+    if (warns.length) {
+      say((added ? `已${sourceLabel} ${added} 張；` : "") + warns.join("；"), "e");
+    } else if (added) {
+      say(`已${sourceLabel} ${added} 張影像至 ${code(qIdx)} 題目投影片 ${k + 1}`, "o");
+    }
+  }
+
+  /* ── Global Ctrl+V / Cmd+V screenshot paste ── */
+  document.addEventListener("paste", async (e) => {
+    const items = [...(e.clipboardData?.items || [])];
+    const imageFiles = [];
+    for (const item of items) {
+      if (item.kind === "file" && item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) imageFiles.push(file);
+      }
+    }
+    if (!imageFiles.length) return; // Allow normal text paste in inputs/textareas
+
+    e.preventDefault();
+    clampTarget();
+    await addFiles(activeTarget.qIndex, activeTarget.slideIndex, imageFiles, "貼上");
+  });
+
+  async function pasteFromClipboardAPI(qIdx, slideIdx) {
+    setActiveTarget(qIdx, slideIdx);
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      say(`已鎖定 ${code(qIdx)} 題目投影片 ${slideIdx + 1}，請直接按 Ctrl+V（Mac：⌘+V）貼上截圖`);
+      return;
+    }
+    try {
+      const clipItems = await navigator.clipboard.read();
+      const files = [];
+      let idx = 1;
+      for (const ci of clipItems) {
+        const imgType = ci.types.find((t) => t.startsWith("image/"));
+        if (imgType) {
+          const blob = await ci.getType(imgType);
+          const ext = imgType.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "png";
+          files.push(new File([blob], `clipboard_${Date.now()}_${idx++}.${ext}`, { type: imgType }));
+        }
+      }
+      if (!files.length) {
+        say("剪貼簿中目前沒有圖片，請先截圖或複製影像後再按 Ctrl+V", "e");
+        return;
+      }
+      await addFiles(qIdx, slideIdx, files, "貼上");
+    } catch {
+      say(`已鎖定 ${code(qIdx)} 題目投影片 ${slideIdx + 1}，請直接按 Ctrl+V（Mac：⌘+V）貼上截圖`);
+    }
+  }
+
+  /* ── Events ── */
+  for (const id of ["doc", "hos"]) {
+    $(id).addEventListener("input", (e) => {
+      S[id] = e.target.value;
+      save();
+      head();
+      list().forEach((q, i) => {
+        const pv = $("pv" + q.id);
+        if (pv) pv.innerHTML = qPreview(q, i);
+      });
+    });
+  }
+
+  $("lvl").addEventListener("change", (e) => {
+    S.lvl = e.target.value;
+    save();
+    head();
+  });
+
+  $("sub").addEventListener("change", (e) => {
+    S.sub = e.target.value;
+    $("start").value = st();
+    activeTarget = { qIndex: 0, slideIndex: 0 };
+    save();
+    render();
+  });
+
+  $("start").addEventListener("input", (e) => {
+    S.start[S.sub] = e.target.value;
+    save();
+    render();
+  });
+
+  $("addQ").addEventListener("click", () => {
+    const L = list();
+    L.push(blank());
+    activeTarget = { qIndex: L.length - 1, slideIndex: 0 };
+    save();
+    render();
+    const cards = document.querySelectorAll(".q");
+    cards[cards.length - 1]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("clr").addEventListener("click", () => {
+    const b = $("clr");
+    if (b.dataset.c) {
+      S.qs[S.sub] = [blank()];
+      activeTarget = { qIndex: 0, slideIndex: 0 };
+      save();
+      render();
+      b.textContent = "清除此次專科";
+      delete b.dataset.c;
+      say("已清除此次專科所有題目");
+    } else {
+      b.dataset.c = "1";
+      b.textContent = "再按一次確認清除";
+      setTimeout(() => {
+        b.textContent = "清除此次專科";
+        delete b.dataset.c;
+      }, 4000);
+    }
+  });
+
+  const qsEl = $("qs");
+
+  qsEl.addEventListener("input", (e) => {
+    const k = e.target.dataset.k;
+    const art = e.target.closest(".q");
+    if (!k || !art) return;
+    const i = Number(art.dataset.i);
+    list()[i][k] = e.target.value;
+    save();
+    refresh(i);
+  });
+
+  qsEl.addEventListener("focusin", (e) => {
+    const art = e.target.closest(".q");
+    if (!art) return;
+    const qi = Number(art.dataset.i);
+    const slot = e.target.closest(".slot");
+    if (slot) {
+      setActiveTarget(qi, Number(slot.dataset.k));
+    } else if (activeTarget.qIndex !== qi) {
+      setActiveTarget(qi, 0);
+    }
+  });
+
+  qsEl.addEventListener("change", (e) => {
+    if (e.target.type !== "file") return;
+    const i = Number(e.target.closest(".q").dataset.i);
+    const s = Number(e.target.dataset.s);
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (files.length) addFiles(i, s, files, "匯入");
+  });
+
+  qsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-a]");
+    if (btn) {
+      const i = Number(btn.closest(".q").dataset.i);
+      const L = list();
+      const q = L[i];
+      const a = btn.dataset.a;
+
+      if (a === "diff" || a === "sex") {
+        q[a] = btn.dataset.v;
+        btn.parentElement.querySelectorAll("button").forEach((x) => {
+          x.setAttribute("aria-pressed", String(x === btn));
+        });
+        save();
+        refresh(i);
+        return;
+      }
+      if (a === "paste") {
+        pasteFromClipboardAPI(i, Number(btn.dataset.s));
+        return;
+      }
+      if (a === "del") {
+        if (!btn.dataset.c) {
+          btn.dataset.c = "1";
+          btn.textContent = "確認刪除？";
+          setTimeout(() => {
+            btn.textContent = "刪除";
+            delete btn.dataset.c;
+          }, 4000);
+          return;
+        }
+        L.splice(i, 1);
+      }
+      if (a === "up" && i > 0) {
+        [L[i - 1], L[i]] = [L[i], L[i - 1]];
+        activeTarget.qIndex = i - 1;
+      }
+      if (a === "down" && i < L.length - 1) {
+        [L[i + 1], L[i]] = [L[i], L[i + 1]];
+        activeTarget.qIndex = i + 1;
+      }
+      if (a === "addslide" && q.slides.length < 3) {
+        q.slides.push([]);
+        activeTarget = { qIndex: i, slideIndex: q.slides.length - 1 };
+      }
+      if (a === "rmslide") {
+        q.slides.splice(Number(btn.dataset.s), 1);
+      }
+      if (a === "rmimg") {
+        q.slides[Number(btn.dataset.s)].splice(Number(btn.dataset.j), 1);
+      }
+      save();
+      render();
+      return;
+    }
+
+    const slot = e.target.closest(".slot");
+    if (slot) {
+      const qi = Number(slot.closest(".q").dataset.i);
+      const si = Number(slot.dataset.k);
+      setActiveTarget(qi, si);
+    }
+  });
+
+  for (const ev of ["dragover", "dragleave", "drop"]) {
+    qsEl.addEventListener(ev, (e) => {
+      const sl = e.target.closest(".slot");
+      if (!sl) return;
+      e.preventDefault();
+      sl.classList.toggle("drag", ev === "dragover");
+      if (ev === "drop" && e.dataTransfer.files.length) {
+        addFiles(Number(sl.closest(".q").dataset.i), Number(sl.dataset.k), [...e.dataTransfer.files], "匯入");
+      }
+    });
+  }
+
+  /* ── PowerPoint Export (16:9 black slide, Microsoft JhengHei) ── */
+  const FONT = "Microsoft JhengHei";
+  const labW = (t) => 0.24 + [...t].reduce((acc, ch) => acc + (/[\u2E80-\uFFFF]/.test(ch) ? 0.4 : 0.205), 0);
+
+  function buildPptx() {
+    if (typeof PptxGenJS === "undefined") {
+      throw new Error("PptxGenJS 載入失敗，請確認網路連線後重新整理頁面");
+    }
+    const p = new PptxGenJS();
+    p.layout = "LAYOUT_WIDE";
+    p.theme = { headFontFace: FONT, bodyFontFace: FONT };
+    p.author = S.doc.trim();
+    p.company = S.hos.trim();
+    p.title = fileName().replace(/\.pptx$/, "");
+
+    const W = 13.333;
+    const H = 7.5;
+
+    list().forEach((q, i) => {
+      const sl = filled(q);
+      const n = sl.length;
+      const c = code(i);
+
+      sl.forEach((imgs, k) => {
+        const s = p.addSlide();
+        s.background = { color: "000000" };
+        const lab = `${c} (${k + 1}/${n})`;
+        const lw = labW(lab);
+        s.addText(lab, {
+          x: 0, y: 0, w: lw, h: 0.62,
+          fill: { color: "FFFF00" }, color: "000000",
+          fontFace: FONT, fontSize: 28, bold: true,
+          margin: [0, 4, 0, 4], valign: "middle"
+        });
+        s.addText(qText(q), {
+          x: lw + 0.08, y: 0, w: W - lw - 0.2, h: 1.15,
+          color: "FFFFFF", fontFace: FONT, fontSize: 24,
+          valign: "top", margin: [2, 4, 2, 4], fit: "shrink"
+        });
+
+        const top = 1.4;
+        const bot = 0.35;
+        const ah = H - top - bot;
+        const gap = 0.08;
+        const m = imgs.length;
+        const cw = (W - 0.4 - gap * (m - 1)) / m;
+        const sz = imgs.map((im) => {
+          const r = Math.min(cw / im.w, ah / im.h);
+          return [im.w * r, im.h * r];
+        });
+        let x = (W - sz.reduce((a, b) => a + b[0], 0) - gap * (m - 1)) / 2;
+        imgs.forEach((im, j) => {
+          const [w, h] = sz[j];
+          s.addImage({ data: im.src, x, y: top + (ah - h) / 2, w, h });
+          x += w + gap;
+        });
+      });
+
+      const ansSlide = p.addSlide();
+      ansSlide.background = { color: "000000" };
+      const ansLab = `${c} 答案`;
+      ansSlide.addText(ansLab, {
+        x: 0, y: 0, w: labW(ansLab), h: 0.62,
+        fill: { color: "FFFF00" }, color: "000000",
+        fontFace: FONT, fontSize: 28, bold: true,
+        margin: [0, 4, 0, 4], valign: "middle"
+      });
+      ansSlide.addText(
+        ansLines(q, i).map((t) => ({ text: t, options: { bullet: true, breakLine: true } })),
+        {
+          x: 1.0, y: 0.85, w: 11.9, h: 6.25,
+          color: "FFFFFF", fontFace: FONT, fontSize: 28,
+          valign: "top", paraSpaceAfter: 4, fit: "shrink"
+        }
+      );
+    });
+    return p;
+  }
+
+  function validateExport() {
+    const errs = [];
+    const L = list();
+    if (!S.doc.trim()) errs.push("請填命題醫師");
+    if (!S.hos.trim()) errs.push("請填出題醫院");
+    if (!L.length) errs.push("尚無題目");
+    L.forEach((q, i) => {
+      const w = qWarn(q);
+      if (w) errs.push(`${code(i)} ${w}`);
+    });
+    return errs;
+  }
+
+  $("exp").addEventListener("click", async () => {
+    const errs = validateExport();
+    if (errs.length) {
+      say(errs.join("；"), "e");
+      return;
+    }
+    const b = $("exp");
+    b.disabled = true;
+    b.textContent = "產生中…";
+    try {
+      const p = buildPptx();
+      const name = fileName();
+      await p.writeFile({ fileName: name });
+      say(`已下載 ${name}（共 ${list().length} 題，每題含答案頁）`, "o");
+    } catch (err) {
+      say("匯出失敗：" + (err && err.message || err), "e");
+    }
+    b.disabled = false;
+    b.textContent = "匯出 PowerPoint (.pptx)";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
