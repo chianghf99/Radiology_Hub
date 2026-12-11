@@ -170,7 +170,7 @@ export function DoctorConfigPanel({ doctors, days, year, month, onChangeDoctors 
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-sky-600" />
-          <h2 className="text-sm font-bold text-slate-800">醫師名單、淡水輪轉順序與個別條件</h2>
+          <h2 className="text-sm font-bold text-slate-800">醫師名單與個別要求</h2>
         </div>
         <div className="flex items-center gap-1.5">
           <button
