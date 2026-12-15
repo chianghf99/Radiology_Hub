@@ -57,6 +57,7 @@
 3. **Gemini Notebook (NotebookLM)**：
    - 目標筆記本 ID：`74e1bb20-d90e-464f-9d51-458567cb2671`（`腦中風取栓 EVT 48 大臨床試驗實證庫 (2015-2026.11)`；若收錄篇數或截止月份更新，可視情況以 `notebook_rename` 更新標題）。
    - **原地更新（禁止重建新筆記本）**：僅針對有變動的分類目錄重新合併 `cat "$cat_dir"/*.md > "/tmp/evt_merged_sources/${cat_name}_All_Trials.md"`，先刪除筆記本中舊的該分類來源與舊的 `00_EVT_Master_Guide_神放取栓實證總覽.md`，再透過 `/Users/chiang/.local/bin/nlm source add 74e1bb20-d90e-464f-9d51-458567cb2671 --file <path> --wait` 上傳新版。
+   - **單篇 PDF 原文同步上傳**：Google AI Pro（NotebookLM Plus）單本上限為 300 份來源；凡成功取得該篇 PDF 原檔（`01_PDFs/<category>/<Trial>_<Year>_<Journal>_PMID<PMID>.pdf`），務必透過 MCP `source_add`（或 `nlm source add`）同步作為獨立來源上傳至筆記本，以保留單篇勾選比對與精準頁碼引用。
 
 ## 5. Git 多機協作規則（Mac ↔ Windows PC / 小艾）
 - **統一在 `main` 分支工作**（GitHub Pages 部署來源即為 `main`）。
