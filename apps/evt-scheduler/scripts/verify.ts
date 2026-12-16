@@ -12,7 +12,7 @@ import type { ScheduleSettings } from '../src/types';
 const OUT_DIR = '/tmp/evt-verify';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-function makeSettings(year: number, month: number): ScheduleSettings {
+function makeSettings(year: number, month: number, balanceHolidays = true): ScheduleSettings {
   return {
     year,
     month,
@@ -21,6 +21,7 @@ function makeSettings(year: number, month: number): ScheduleSettings {
     globalMaxConsecutive: 5,
     compact5WeekLayout: true,
     treatLongWeekendSatAsHoliday: true,
+    balanceHolidays,
   };
 }
 
@@ -155,6 +156,47 @@ async function runTests() {
   assert.deepEqual(imported.doctors[2].fixedOffWeekdays, [3]);
   assert.equal(getTamsuiDoctor(imported.doctors, imported.doctors[0].id)?.name, '周兆亮');
   console.log('  Imported doctors & colors:', imported.doctors.map((d) => `${d.name}:${d.color}`).join(', '));
+
+  console.log('--- Test 6: Holiday Balance & Whole-Weekend Preservation ---');
+  // 2026-08: 5 clean Sat+Sun weekends (10 off-days), 6 default doctors -> each gets at most 1 weekend (<= 2 off-days), 0 splits
+  const s08Bal = makeSettings(2026, 8, true);
+  const d08 = generateDefaultMonthDays(2026, 8, true);
+  const r08Bal = solveSchedule(docsDefault, d08, s08Bal, {}, [], 777);
+  if (!r08Bal.solution) throw new Error('Expected r08Bal');
+  const ev08Bal = computeScheduleStats(docsDefault, d08, s08Bal, r08Bal.solution.assignments);
+  assert.equal(ev08Bal.hardViolations, 0);
+  assert.ok(ev08Bal.spread <= 0.5, `Expected 2026-08 spread <= 0.5, got ${ev08Bal.spread}`);
+  assert.equal(ev08Bal.weekendSplits, 0, `Expected 2026-08 weekendSplits === 0, got ${ev08Bal.weekendSplits}`);
+  const maxOff08 = Math.max(...ev08Bal.stats.map((s) => s.saturdayCount + s.holidayCount));
+  assert.ok(maxOff08 <= 2, `Expected 2026-08 max off-days <= 2, got ${maxOff08}`);
+  assert.ok(
+    Math.abs(r08Bal.solution.score - ev08Bal.cost) < 1e-6,
+    `Solver cost (${r08Bal.solution.score}) must match computeScheduleStats (${ev08Bal.cost})`
+  );
+
+  // 2026-07: 4 clean Sat+Sun weekends (8 off-days), 6 default doctors -> 4 doctors get 1 whole weekend (2 days), 2 get 0
+  const s07Bal = makeSettings(2026, 7, true);
+  const d07 = generateDefaultMonthDays(2026, 7, true);
+  const r07Bal = solveSchedule(docsDefault, d07, s07Bal, {}, [], 888);
+  if (!r07Bal.solution) throw new Error('Expected r07Bal');
+  const ev07Bal = computeScheduleStats(docsDefault, d07, s07Bal, r07Bal.solution.assignments);
+  assert.equal(ev07Bal.hardViolations, 0);
+  assert.ok(ev07Bal.spread <= 0.5, `Expected 2026-07 spread <= 0.5, got ${ev07Bal.spread}`);
+  assert.ok(ev07Bal.weekendSplits <= 2, `Expected 2026-07 weekendSplits <= 2, got ${ev07Bal.weekendSplits}`);
+  const maxOff07 = Math.max(...ev07Bal.stats.map((s) => s.saturdayCount + s.holidayCount));
+  assert.ok(maxOff07 <= 2, `Expected 2026-07 max off-days <= 2, got ${maxOff07}`);
+
+  // Toggling balanceHolidays=false still produces valid zero-violation schedule
+  const s08Off = makeSettings(2026, 8, false);
+  const r08Off = solveSchedule(docsDefault, d08, s08Off, {}, [], 777);
+  if (!r08Off.solution) throw new Error('Expected r08Off');
+  const ev08Off = computeScheduleStats(docsDefault, d08, s08Off, r08Off.solution.assignments);
+  assert.equal(ev08Off.hardViolations, 0);
+  assert.ok(Math.abs(r08Off.solution.score - ev08Off.cost) < 1e-6);
+  console.log(
+    `  2026-08 spread=${ev08Bal.spread}, maxOff=${maxOff08}, splits=${ev08Bal.weekendSplits} | 2026-07 spread=${ev07Bal.spread}, maxOff=${maxOff07}, splits=${ev07Bal.weekendSplits}`
+  );
+
   console.log('ALL TS TESTS PASSED!');
 }
 

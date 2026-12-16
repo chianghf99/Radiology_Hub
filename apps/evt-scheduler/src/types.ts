@@ -36,6 +36,7 @@ export interface ScheduleSettings {
   globalMaxConsecutive: number;
   compact5WeekLayout: boolean;
   treatLongWeekendSatAsHoliday: boolean;
+  balanceHolidays: boolean;
 }
 
 export interface ScheduleSolution {

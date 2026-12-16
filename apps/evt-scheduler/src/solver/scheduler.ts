@@ -125,6 +125,9 @@ export function computeScheduleStats(
   stats: DoctorStats[];
   spread: number;
   variance: number;
+  holidaySpread: number;
+  holidayDaySpread: number;
+  weekendSplits: number;
   softViolations: number;
   hardViolations: number;
   cost: number;
@@ -138,6 +141,7 @@ export function computeScheduleStats(
   const holidayCount = new Array<number>(n).fill(0);
   const totalDays = new Array<number>(n).fill(0);
   const weightedPoints = new Array<number>(n).fill(0);
+  const holWeighted = new Array<number>(n).fill(0);
   const softOffViolations = new Array<number>(n).fill(0);
   const hardViolations = new Array<number>(n).fill(0);
   const dayAssignedIdx = new Array<number>(days.length).fill(-1);
@@ -156,14 +160,39 @@ export function computeScheduleStats(
     } else if (dayCfg.type === 'saturday') {
       saturdayCount[idx]++;
       weightedPoints[idx] += settings.weights.saturday;
+      holWeighted[idx] += settings.weights.saturday;
     } else {
       holidayCount[idx]++;
       weightedPoints[idx] += settings.weights.holiday;
+      holWeighted[idx] += settings.weights.holiday;
     }
 
     const elig = validateAssignment(doctors[idx], settings.year, settings.month, dayCfg.day);
     if (!elig.eligibleHard) hardViolations[idx]++;
     if (elig.softReasons.length > 0) softOffViolations[idx]++;
+  }
+
+  const docPref = doctors.map((d) =>
+    d.shiftPreference === 'inherit' ? settings.globalPreference : d.shiftPreference
+  );
+
+  let weekendSplits = 0;
+  let penalizedWeekendSplits = 0;
+  for (let i = 1; i < days.length; i++) {
+    const prevIdx = dayAssignedIdx[i - 1];
+    const curIdx = dayAssignedIdx[i];
+    if (
+      days[i - 1].type !== 'weekday' &&
+      days[i].type !== 'weekday' &&
+      prevIdx >= 0 &&
+      curIdx >= 0 &&
+      prevIdx !== curIdx
+    ) {
+      weekendSplits++;
+      if (docPref[prevIdx] !== 'distributed' && docPref[curIdx] !== 'distributed') {
+        penalizedWeekendSplits++;
+      }
+    }
   }
 
   const blocks = new Array<number>(n).fill(0);
@@ -218,6 +247,11 @@ export function computeScheduleStats(
   let sumW = 0;
   let minD = Infinity;
   let maxD = -Infinity;
+  let minHolW = Infinity;
+  let maxHolW = -Infinity;
+  let sumHolW = 0;
+  let minHolD = Infinity;
+  let maxHolD = -Infinity;
   let totalSoft = 0;
   let totalHard = 0;
 
@@ -227,16 +261,28 @@ export function computeScheduleStats(
     sumW += weightedPoints[p];
     if (totalDays[p] < minD) minD = totalDays[p];
     if (totalDays[p] > maxD) maxD = totalDays[p];
+    if (holWeighted[p] < minHolW) minHolW = holWeighted[p];
+    if (holWeighted[p] > maxHolW) maxHolW = holWeighted[p];
+    sumHolW += holWeighted[p];
+    const holD = saturdayCount[p] + holidayCount[p];
+    if (holD < minHolD) minHolD = holD;
+    if (holD > maxHolD) maxHolD = holD;
     totalSoft += softOffViolations[p];
     totalHard += hardViolations[p];
   }
 
   const spread = n > 0 ? Math.round((maxW - minW) * 1000) / 1000 : 0;
+  const holidaySpread = n > 0 ? Math.round((maxHolW - minHolW) * 1000) / 1000 : 0;
+  const holidayDaySpread = n > 0 ? maxHolD - minHolD : 0;
   const meanW = n > 0 ? sumW / n : 0;
+  const meanHolW = n > 0 ? sumHolW / n : 0;
   let variance = 0;
+  let holVariance = 0;
   for (let p = 0; p < n; p++) {
     const diff = weightedPoints[p] - meanW;
     variance += diff * diff;
+    const hDiff = holWeighted[p] - meanHolW;
+    holVariance += hDiff * hDiff;
   }
 
   // Compute excess consecutive runs and preference cost
@@ -266,10 +312,7 @@ export function computeScheduleStats(
   flushRun(runIdx, runLen);
 
   for (let p = 0; p < n; p++) {
-    const pref =
-      doctors[p].shiftPreference === 'inherit'
-        ? settings.globalPreference
-        : doctors[p].shiftPreference;
+    const pref = docPref[p];
 
     if (pref === 'consecutive') {
       prefCost += 75 * Math.max(0, blocks[p] - 1) + 25 * isolatedDays[p];
@@ -279,6 +322,10 @@ export function computeScheduleStats(
   }
 
   const daySpread = n > 0 ? maxD - minD : 0;
+  const holidayCost = settings.balanceHolidays
+    ? 65 * holVariance +
+      (settings.globalPreference !== 'distributed' ? 620 * penalizedWeekendSplits : 0)
+    : 0;
   const cost =
     totalHard * 1000000 +
     12000 * spread * spread +
@@ -286,6 +333,7 @@ export function computeScheduleStats(
     excessRunCost +
     600 * totalSoft +
     prefCost +
+    holidayCost +
     10 * daySpread * daySpread;
 
   const stats: DoctorStats[] = doctors.map((doc, p) => ({
@@ -308,6 +356,9 @@ export function computeScheduleStats(
     stats,
     spread,
     variance,
+    holidaySpread,
+    holidayDaySpread,
+    weekendSplits,
     softViolations: totalSoft,
     hardViolations: totalHard,
     cost,
@@ -402,9 +453,27 @@ export function solveSchedule(
   );
   const docCap = doctors.map((d) => d.maxConsecutive ?? settings.globalMaxConsecutive);
 
+  const isOffDay = days.map((d) => d.type !== 'weekday');
+  const useHolidayBalance = Boolean(settings.balanceHolidays);
+  const keepWeekendIntact = useHolidayBalance && settings.globalPreference !== 'distributed';
+  const offDayPairs: number[] = [];
+  const pairEligible: number[][] = [];
+  for (let i = 0; i < D - 1; i++) {
+    if (isOffDay[i] && isOffDay[i + 1] && lockedIdx[i] === -1 && lockedIdx[i + 1] === -1) {
+      const common = eligible[i].filter(
+        (p) => isEligibleBool[i + 1][p] && docPref[p] !== 'distributed'
+      );
+      if (common.length >= 1) {
+        offDayPairs.push(i);
+        pairEligible.push(common);
+      }
+    }
+  }
+
   // Fast incremental / exact evaluator on Int32Array
   const evalArray = (assign: Int32Array): number => {
     const wSum = new Float64Array(P);
+    const holW = new Float64Array(P);
     const dSum = new Int32Array(P);
     const blk = new Int32Array(P);
     const iso = new Int32Array(P);
@@ -412,6 +481,7 @@ export function solveSchedule(
     const gap2 = new Int32Array(P);
     let softCnt = 0;
     let excessCost = 0;
+    let penalizedWeekendSplits = 0;
 
     let runP = -1;
     let runLen = 0;
@@ -419,6 +489,18 @@ export function solveSchedule(
     for (let i = 0; i < D; i++) {
       const p = assign[i];
       wSum[p] += dayWeights[i];
+      if (isOffDay[i]) {
+        holW[p] += dayWeights[i];
+        if (
+          i > 0 &&
+          isOffDay[i - 1] &&
+          assign[i - 1] !== p &&
+          docPref[assign[i - 1]] !== 'distributed' &&
+          docPref[p] !== 'distributed'
+        ) {
+          penalizedWeekendSplits++;
+        }
+      }
       dSum[p]++;
       if (isSoftBool[i][p]) softCnt++;
 
@@ -453,6 +535,7 @@ export function solveSchedule(
     let minW = Infinity;
     let maxW = -Infinity;
     let totalW = 0;
+    let totalHolW = 0;
     let minD = Infinity;
     let maxD = -Infinity;
     let prefCost = 0;
@@ -462,6 +545,7 @@ export function solveSchedule(
       if (w < minW) minW = w;
       if (w > maxW) maxW = w;
       totalW += w;
+      totalHolW += holW[p];
       const d = dSum[p];
       if (d < minD) minD = d;
       if (d > maxD) maxD = d;
@@ -475,12 +559,21 @@ export function solveSchedule(
 
     const spread = Math.round((maxW - minW) * 1000) / 1000;
     const meanW = totalW / P;
+    const meanHolW = totalHolW / P;
     let variance = 0;
+    let holVar = 0;
     for (let p = 0; p < P; p++) {
       const diff = wSum[p] - meanW;
       variance += diff * diff;
+      if (useHolidayBalance) {
+        const hDiff = holW[p] - meanHolW;
+        holVar += hDiff * hDiff;
+      }
     }
     const daySpread = maxD - minD;
+    const holidayCost = useHolidayBalance
+      ? 65 * holVar + (keepWeekendIntact ? 620 * penalizedWeekendSplits : 0)
+      : 0;
 
     return (
       12000 * spread * spread +
@@ -488,6 +581,7 @@ export function solveSchedule(
       excessCost +
       600 * softCnt +
       prefCost +
+      holidayCost +
       10 * daySpread * daySpread
     );
   };
@@ -600,10 +694,15 @@ export function solveSchedule(
     let temp = 1800;
     const cooling = 0.9965;
 
+    const enablePairMove = keepWeekendIntact && offDayPairs.length > 0;
+    const move1Thresh = enablePairMove ? 0.5 : 0.55;
+    const move2Thresh = enablePairMove ? 0.78 : 0.85;
+    const move3Thresh = enablePairMove ? 0.88 : 1.01;
+
     for (let step = 0; step < SA_STEPS && unlockedIndices.length > 0; step++) {
       const r = rng();
 
-      if (r < 0.55 || unlockedIndices.length < 2) {
+      if (r < move1Thresh || unlockedIndices.length < 2) {
         // Move 1: Single-day reassign
         const dayPos = unlockedIndices[Math.floor(rng() * unlockedIndices.length)];
         const cands = eligible[dayPos];
@@ -632,7 +731,7 @@ export function solveSchedule(
         } else {
           cur[dayPos] = oldP;
         }
-      } else if (r < 0.85) {
+      } else if (r < move2Thresh) {
         // Move 2: Two-day swap
         const d1 = unlockedIndices[Math.floor(rng() * unlockedIndices.length)];
         const d2 = unlockedIndices[Math.floor(rng() * unlockedIndices.length)];
@@ -660,7 +759,7 @@ export function solveSchedule(
           cur[d1] = p1;
           cur[d2] = p2;
         }
-      } else {
+      } else if (r < move3Thresh) {
         // Move 3: Boundary slide (copy left or right neighbor)
         const dayPos = unlockedIndices[Math.floor(rng() * unlockedIndices.length)];
         const oldP = cur[dayPos];
@@ -693,12 +792,45 @@ export function solveSchedule(
         } else {
           cur[dayPos] = oldP;
         }
+      } else {
+        // Move 4: Whole off-day pair reassign
+        const pairIdx = Math.floor(rng() * offDayPairs.length);
+        const d = offDayPairs[pairIdx];
+        const cands = pairEligible[pairIdx];
+        if (cands.length === 0) {
+          temp *= cooling;
+          continue;
+        }
+        const oldP1 = cur[d];
+        const oldP2 = cur[d + 1];
+        let newP = cands[Math.floor(rng() * cands.length)];
+        for (let tries = 0; tries < 4 && oldP1 === newP && oldP2 === newP; tries++) {
+          newP = cands[Math.floor(rng() * cands.length)];
+        }
+        if (oldP1 === newP && oldP2 === newP) {
+          temp *= cooling;
+          continue;
+        }
+        cur[d] = newP;
+        cur[d + 1] = newP;
+        const newCost = evalArray(cur);
+        const delta = newCost - curCost;
+        if (delta <= 0 || rng() < Math.exp(-delta / Math.max(temp, 0.5))) {
+          curCost = newCost;
+          if (curCost < bestLocalCost) {
+            bestLocalCost = curCost;
+            bestLocal = new Int32Array(cur);
+          }
+        } else {
+          cur[d] = oldP1;
+          cur[d + 1] = oldP2;
+        }
       }
 
       temp *= cooling;
     }
 
-    // Deterministic polish (1-day moves & 2-day swaps until local minimum)
+    // Deterministic polish (1-day moves, 2-day swaps, and whole weekend pair moves until local minimum)
     let improved = true;
     let polishIter = 0;
     while (improved && polishIter < 12) {
@@ -738,6 +870,28 @@ export function solveSchedule(
           } else {
             bestLocal[d1] = p1;
             bestLocal[d2] = p2;
+          }
+        }
+      }
+
+      if (enablePairMove) {
+        for (let k = 0; k < offDayPairs.length; k++) {
+          const d = offDayPairs[k];
+          const oldP1 = bestLocal[d];
+          const oldP2 = bestLocal[d + 1];
+          for (const cand of pairEligible[k]) {
+            if (oldP1 === cand && oldP2 === cand) continue;
+            bestLocal[d] = cand;
+            bestLocal[d + 1] = cand;
+            const c = evalArray(bestLocal);
+            if (c < bestLocalCost - 1e-6) {
+              bestLocalCost = c;
+              improved = true;
+              break;
+            } else {
+              bestLocal[d] = oldP1;
+              bestLocal[d + 1] = oldP2;
+            }
           }
         }
       }

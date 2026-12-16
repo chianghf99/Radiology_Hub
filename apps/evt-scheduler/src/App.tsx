@@ -100,6 +100,7 @@ function loadInitialState(): {
     globalMaxConsecutive: 5,
     compact5WeekLayout: true,
     treatLongWeekendSatAsHoliday: true,
+    balanceHolidays: true,
   };
 
   try {
@@ -478,7 +479,13 @@ export function App() {
       const nextDocs = Array.isArray(parsed.doctors) ? parsed.doctors : doctors;
       const nextDays = Array.isArray(parsed.days) ? parsed.days : days;
       if (Array.isArray(parsed.doctors)) setDoctors(parsed.doctors);
-      if (parsed.settings) setSettings(parsed.settings);
+      if (parsed.settings) {
+        setSettings((prev) => ({
+          ...prev,
+          ...parsed.settings,
+          balanceHolidays: parsed.settings?.balanceHolidays ?? true,
+        }));
+      }
       if (Array.isArray(parsed.days)) setDays(parsed.days);
       setSolutions([]);
       setLockedAssignments(

@@ -74,6 +74,30 @@ export function GlobalPrefPanel({ settings, onUpdateSettings }: Props) {
           </button>
         </div>
       </div>
+
+      <div className="mt-2.5 flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs">
+        <div>
+          <div className="font-medium text-slate-700">假日盡量平均（整包週末優先）</div>
+          <div className="mt-0.5 text-[11px] text-slate-500">
+            壓低各醫師六日／國定落差，並盡量維持完整週末連值不拆班
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.balanceHolidays}
+          onClick={() => onUpdateSettings({ balanceHolidays: !settings.balanceHolidays })}
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+            settings.balanceHolidays ? 'bg-sky-600' : 'bg-slate-300'
+          }`}
+        >
+          <span
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+              settings.balanceHolidays ? 'translate-x-[18px]' : 'translate-x-[3px]'
+            }`}
+          />
+        </button>
+      </div>
     </section>
   );
 }

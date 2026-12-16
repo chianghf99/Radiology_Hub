@@ -108,6 +108,12 @@ export function ScheduleResultPanel({
   const maxWeighted = evalResult
     ? Math.max(...evalResult.stats.map((s) => s.weightedPoints))
     : 0;
+  const minOffDays = evalResult
+    ? Math.min(...evalResult.stats.map((s) => s.saturdayCount + s.holidayCount))
+    : 0;
+  const maxOffDays = evalResult
+    ? Math.max(...evalResult.stats.map((s) => s.saturdayCount + s.holidayCount))
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -238,8 +244,14 @@ export function ScheduleResultPanel({
               </>
             )}
           </div>
-          <div className="font-mono font-bold">
-            加權極差：{evalResult.spread}（{minWeighted} ~ {maxWeighted} 點）
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono font-bold">
+            <span>
+              加權極差：{evalResult.spread}（{minWeighted} ~ {maxWeighted} 點）
+            </span>
+            <span>
+              假日：{minOffDays} ~ {maxOffDays} 天
+              {evalResult.weekendSplits > 0 ? `（拆週末 ${evalResult.weekendSplits} 次）` : '（週末皆連值）'}
+            </span>
           </div>
         </div>
       )}
