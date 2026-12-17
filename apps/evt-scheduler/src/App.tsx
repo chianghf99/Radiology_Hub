@@ -37,6 +37,9 @@ interface MonthSavedRules {
   docAllowed?: Record<string, number[]>;
   docNoteOverride?: Record<string, string | undefined>;
   lockedAssignments?: Record<number, string>;
+  reportedDoctorIds?: string[];
+  solutions?: ScheduleSolution[];
+  activeIdx?: number;
 }
 
 interface PersistedState {
@@ -84,11 +87,86 @@ function sanitizeLockedAssignments(
   return out;
 }
 
+const MAX_SAVED_SOLUTIONS = 15;
+
+function sanitizeReportedIds(raw: unknown, doctors: DoctorConfig[]): string[] {
+  if (!Array.isArray(raw)) return [];
+  const validDocIds = new Set(doctors.map((d) => d.id));
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (typeof item === 'string' && validDocIds.has(item) && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function sanitizeSolutions(
+  raw: unknown,
+  doctors: DoctorConfig[],
+  maxDay: number
+): ScheduleSolution[] {
+  if (!Array.isArray(raw) || doctors.length === 0 || maxDay <= 0) return [];
+  const validDocIds = new Set(doctors.map((d) => d.id));
+  const valid: ScheduleSolution[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const candidate = item as Partial<ScheduleSolution> & {
+      assignments?: Record<string | number, unknown>;
+    };
+    if (!candidate.assignments || typeof candidate.assignments !== 'object') continue;
+
+    const cleanAssign: Record<number, string> = {};
+    let complete = true;
+    for (let d = 1; d <= maxDay; d++) {
+      const val = candidate.assignments[d] ?? candidate.assignments[String(d)];
+      if (typeof val === 'string' && validDocIds.has(val)) {
+        cleanAssign[d] = val;
+      } else {
+        complete = false;
+        break;
+      }
+    }
+    if (!complete) continue;
+
+    valid.push({
+      id: typeof candidate.id === 'string' ? candidate.id : `sol-${valid.length + 1}`,
+      assignments: cleanAssign,
+      score: typeof candidate.score === 'number' && Number.isFinite(candidate.score) ? candidate.score : 0,
+      spread:
+        typeof candidate.spread === 'number' && Number.isFinite(candidate.spread)
+          ? candidate.spread
+          : 0,
+      softViolations:
+        typeof candidate.softViolations === 'number' && Number.isFinite(candidate.softViolations)
+          ? candidate.softViolations
+          : 0,
+      createdAt:
+        typeof candidate.createdAt === 'number' && Number.isFinite(candidate.createdAt)
+          ? candidate.createdAt
+          : Date.now(),
+    });
+  }
+
+  return valid.slice(-MAX_SAVED_SOLUTIONS);
+}
+
+function clampActiveIdx(rawIdx: unknown, len: number): number {
+  if (len <= 0 || typeof rawIdx !== 'number' || !Number.isInteger(rawIdx)) return 0;
+  return Math.min(Math.max(0, rawIdx), len - 1);
+}
+
 function loadInitialState(): {
   doctors: DoctorConfig[];
   settings: ScheduleSettings;
   days: DayConfig[];
   lockedAssignments: Record<number, string>;
+  reportedDoctorIds: string[];
+  solutions: ScheduleSolution[];
+  activeIdx: number;
   monthsCache: Record<string, MonthSavedRules>;
 } {
   const { year: defY, month: defM } = getNextMonthYM();
@@ -141,11 +219,15 @@ function loadInitialState(): {
             noteOverride: mRule?.docNoteOverride?.[d.id] ?? d.noteOverride,
           };
         });
+        const initSolutions = sanitizeSolutions(mRule?.solutions, docs, days.length);
         return {
           doctors: docs,
           settings: s,
           days,
           lockedAssignments: sanitizeLockedAssignments(mRule?.lockedAssignments, docs, days.length),
+          reportedDoctorIds: sanitizeReportedIds(mRule?.reportedDoctorIds, docs),
+          solutions: initSolutions,
+          activeIdx: clampActiveIdx(mRule?.activeIdx, initSolutions.length),
           monthsCache: migratedMonths,
         };
       }
@@ -159,6 +241,9 @@ function loadInitialState(): {
     settings: defaultSettings,
     days: generateDefaultMonthDays(defY, defM, true),
     lockedAssignments: {},
+    reportedDoctorIds: [],
+    solutions: [],
+    activeIdx: 0,
     monthsCache: {},
   };
 }
@@ -173,11 +258,12 @@ export function App() {
     initial.monthsCache
   );
 
-  const [solutions, setSolutions] = useState<ScheduleSolution[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [solutions, setSolutions] = useState<ScheduleSolution[]>(initial.solutions);
+  const [activeIdx, setActiveIdx] = useState(initial.activeIdx);
   const [lockedAssignments, setLockedAssignments] = useState<Record<number, string>>(
     initial.lockedAssignments
   );
+  const [reportedDoctorIds, setReportedDoctorIds] = useState<string[]>(initial.reportedDoctorIds);
   const [diagnostics, setDiagnostics] = useState<FeasibilityIssue[]>([]);
   const [exhaustedMsg, setExhaustedMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -196,12 +282,21 @@ export function App() {
   // Auto-persist to localStorage
   useEffect(() => {
     const key = ymKey(settings.year, settings.month);
+    const trimmedSolutions =
+      solutions.length > MAX_SAVED_SOLUTIONS
+        ? solutions.slice(-MAX_SAVED_SOLUTIONS)
+        : solutions;
+    const trimmedOffset = solutions.length - trimmedSolutions.length;
+    const savedActiveIdx = clampActiveIdx(activeIdx - trimmedOffset, trimmedSolutions.length);
     const updatedMonth: MonthSavedRules = {
       days,
       docUnavailable: Object.fromEntries(doctors.map((d) => [d.id, d.unavailableDays])),
       docAllowed: Object.fromEntries(doctors.map((d) => [d.id, d.allowedDays])),
       docNoteOverride: Object.fromEntries(doctors.map((d) => [d.id, d.noteOverride])),
       lockedAssignments,
+      reportedDoctorIds,
+      solutions: trimmedSolutions,
+      activeIdx: savedActiveIdx,
     };
     const nextCache = { ...monthsCache, [key]: updatedMonth };
     try {
@@ -216,16 +311,25 @@ export function App() {
     } catch {
       // ignore storage quota errors
     }
-  }, [doctors, settings, days, lockedAssignments, monthsCache]);
+  }, [doctors, settings, days, lockedAssignments, reportedDoctorIds, solutions, activeIdx, monthsCache]);
 
   const switchMonth = (targetYear: number, targetMonth: number) => {
     const curKey = ymKey(settings.year, settings.month);
+    const trimmedSolutions =
+      solutions.length > MAX_SAVED_SOLUTIONS
+        ? solutions.slice(-MAX_SAVED_SOLUTIONS)
+        : solutions;
+    const trimmedOffset = solutions.length - trimmedSolutions.length;
+    const savedActiveIdx = clampActiveIdx(activeIdx - trimmedOffset, trimmedSolutions.length);
     const savedCur: MonthSavedRules = {
       days,
       docUnavailable: Object.fromEntries(doctors.map((d) => [d.id, d.unavailableDays])),
       docAllowed: Object.fromEntries(doctors.map((d) => [d.id, d.allowedDays])),
       docNoteOverride: Object.fromEntries(doctors.map((d) => [d.id, d.noteOverride])),
       lockedAssignments,
+      reportedDoctorIds,
+      solutions: trimmedSolutions,
+      activeIdx: savedActiveIdx,
     };
     const nextCache = { ...monthsCache, [curKey]: savedCur };
     setMonthsCache(nextCache);
@@ -237,6 +341,7 @@ export function App() {
         ? nextSaved.days
         : generateDefaultMonthDays(targetYear, targetMonth, settings.treatLongWeekendSatAsHoliday);
 
+    const nextSolutions = sanitizeSolutions(nextSaved?.solutions, doctors, nextDays.length);
     setSettings((prev) => ({ ...prev, year: targetYear, month: targetMonth }));
     setDays(nextDays);
     setDoctors((prev) =>
@@ -247,11 +352,12 @@ export function App() {
         noteOverride: nextSaved?.docNoteOverride?.[d.id] ?? undefined,
       }))
     );
-    setSolutions([]);
-    setActiveIdx(0);
+    setSolutions(nextSolutions);
+    setActiveIdx(clampActiveIdx(nextSaved?.activeIdx, nextSolutions.length));
     setLockedAssignments(
       sanitizeLockedAssignments(nextSaved?.lockedAssignments, doctors, nextDays.length)
     );
+    setReportedDoctorIds(sanitizeReportedIds(nextSaved?.reportedDoctorIds, doctors));
     setDiagnostics([]);
     setExhaustedMsg(null);
   };
@@ -354,6 +460,38 @@ export function App() {
     }
   };
 
+  const handleSetQuickBindDay = (dayNum: number, doctorId: string, bind: boolean) => {
+    if (!bind) {
+      setLockedAssignments((prev) => {
+        if (!prev[dayNum]) return prev;
+        const copy = { ...prev };
+        delete copy[dayNum];
+        return copy;
+      });
+      return;
+    }
+    setLockedAssignments((prev) =>
+      prev[dayNum] === doctorId ? prev : { ...prev, [dayNum]: doctorId }
+    );
+    setSolutions((prev) => {
+      if (!prev[activeIdx] || prev[activeIdx].assignments[dayNum] === doctorId) return prev;
+      return prev.map((sol, idx) =>
+        idx === activeIdx
+          ? {
+              ...sol,
+              assignments: { ...sol.assignments, [dayNum]: doctorId },
+            }
+          : sol
+      );
+    });
+  };
+
+  const handleToggleReported = (doctorId: string) => {
+    setReportedDoctorIds((prev) =>
+      prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
+    );
+  };
+
   const handleQuickBindDay = (dayNum: number, doctorId: string) => {
     const isSameLocked = lockedAssignments[dayNum] === doctorId;
     if (isSameLocked) {
@@ -446,7 +584,9 @@ export function App() {
         );
       }
       setSolutions([]);
+      setActiveIdx(0);
       setLockedAssignments({});
+      setReportedDoctorIds([]);
       setDiagnostics([]);
       showToast(`已匯入 ${file.name}（${imported.doctors.length} 位醫師名單與休假）`);
     } catch (err) {
@@ -455,7 +595,15 @@ export function App() {
   };
 
   const handleExportJson = () => {
-    const payload = { doctors, settings, days, lockedAssignments };
+    const payload = {
+      doctors,
+      settings,
+      days,
+      lockedAssignments,
+      reportedDoctorIds,
+      solutions,
+      activeIdx,
+    };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -475,9 +623,13 @@ export function App() {
         settings?: ScheduleSettings;
         days?: DayConfig[];
         lockedAssignments?: Record<number, string>;
+        reportedDoctorIds?: string[];
+        solutions?: ScheduleSolution[];
+        activeIdx?: number;
       };
       const nextDocs = Array.isArray(parsed.doctors) ? parsed.doctors : doctors;
       const nextDays = Array.isArray(parsed.days) ? parsed.days : days;
+      const nextSolutions = sanitizeSolutions(parsed.solutions, nextDocs, nextDays.length);
       if (Array.isArray(parsed.doctors)) setDoctors(parsed.doctors);
       if (parsed.settings) {
         setSettings((prev) => ({
@@ -487,10 +639,12 @@ export function App() {
         }));
       }
       if (Array.isArray(parsed.days)) setDays(parsed.days);
-      setSolutions([]);
+      setSolutions(nextSolutions);
+      setActiveIdx(clampActiveIdx(parsed.activeIdx, nextSolutions.length));
       setLockedAssignments(
         sanitizeLockedAssignments(parsed.lockedAssignments, nextDocs, nextDays.length)
       );
+      setReportedDoctorIds(sanitizeReportedIds(parsed.reportedDoctorIds, nextDocs));
       showToast(`已載入設定檔 ${file.name}`);
     } catch {
       showToast('設定檔格式錯誤');
@@ -498,6 +652,10 @@ export function App() {
   };
 
   const handleResetDefaults = () => {
+    const ok = window.confirm(
+      `確定要恢復預設 6 位醫師名單並清除 ${settings.year}/${settings.month} 月的所有休假、鎖定日與已排班表嗎？此動作無法復原。`
+    );
+    if (!ok) return;
     const defDocs = createDefaultDoctors();
     setDoctors(defDocs);
     setDays(
@@ -508,7 +666,9 @@ export function App() {
       )
     );
     setSolutions([]);
+    setActiveIdx(0);
     setLockedAssignments({});
+    setReportedDoctorIds([]);
     setDiagnostics([]);
     showToast('已恢復預設 6 位醫師名單與當月假日');
   };
@@ -657,6 +817,8 @@ export function App() {
             days={days}
             year={settings.year}
             month={settings.month}
+            reportedDoctorIds={reportedDoctorIds}
+            onToggleReported={handleToggleReported}
             onChangeDoctors={setDoctors}
           />
         </div>
@@ -677,6 +839,7 @@ export function App() {
             onSelectHistory={setActiveIdx}
             onManualChangeDay={handleManualChangeDay}
             onQuickBindDay={handleQuickBindDay}
+            onSetQuickBindDay={handleSetQuickBindDay}
             onClearLockDay={handleClearLockDay}
             onToggleLockDay={handleToggleLockDay}
             onClearAllLocks={() => setLockedAssignments({})}

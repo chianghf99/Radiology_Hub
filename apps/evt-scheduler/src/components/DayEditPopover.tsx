@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Lock, Unlock, X, Ban } from 'lucide-react';
 import { getDayEligibilityMap, getTamsuiDoctor } from '../solver/scheduler';
 import type { DayConfig, DoctorConfig, DoctorStats, ScheduleSettings } from '../types';
@@ -37,6 +37,14 @@ export function DayEditPopover({
   onClose,
 }: Props) {
   const [allowOverride, setAllowOverride] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const eligMap = getDayEligibilityMap(doctors, settings.year, settings.month, dayCfg.day);
   const statMap = new Map(stats.map((s) => [s.doctorId, s]));

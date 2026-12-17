@@ -191,21 +191,34 @@ export function parseQuickRuleText(rawText: string, year: number, month: number)
   }
 
   // Separate "排..." (allowed) vs "No..." / "不排..." (unavailable)
+  const findAffirmativePaiIdx = (s: string): number => {
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '排' && (i === 0 || !/[不免勿]/.test(s[i - 1]))) {
+        return i;
+      }
+    }
+    return -1;
+  };
+
   let allowedSegment = '';
   let unavailableSegment = '';
 
-  const noSplitIdx = text.search(/\bNo(?=\s*:|\s*\d|\s*\/)|\bNo\b|不排|休/i);
-  const paiIdx = text.search(/排/);
+  const noPrefixRe = /^(?:No\b|No(?=\s*:|\s*\d|\s*\/)|不排|不值班|休)\s*:?\s*/i;
+  const noSplitIdx = text.search(/\bNo(?=\s*:|\s*\d|\s*\/)|\bNo\b|不排|不值班|休/i);
+  const paiIdx = findAffirmativePaiIdx(text);
 
   if (paiIdx >= 0) {
     if (noSplitIdx > paiIdx) {
       allowedSegment = text.slice(paiIdx + 1, noSplitIdx);
-      unavailableSegment = text.slice(noSplitIdx).replace(/^(No\b|No(?=\s*:|\s*\d)|不排|休)\s*:?\s*/i, '');
+      unavailableSegment = text.slice(noSplitIdx).replace(noPrefixRe, '');
+    } else if (noSplitIdx >= 0 && noSplitIdx < paiIdx) {
+      unavailableSegment = text.slice(noSplitIdx, paiIdx).replace(noPrefixRe, '');
+      allowedSegment = text.slice(paiIdx + 1);
     } else {
       allowedSegment = text.slice(paiIdx + 1);
     }
   } else {
-    unavailableSegment = text.replace(/^(No\b|No(?=\s*:|\s*\d)|不排|休)\s*:?\s*/i, '');
+    unavailableSegment = text.replace(noPrefixRe, '');
   }
 
   const allowedDays = allowedSegment ? parseDateTokens(allowedSegment, year, month) : [];

@@ -55,6 +55,25 @@ async function runTests() {
   assert.deepEqual(p8.allowedDays, Array.from({ length: 15 }, (_, i) => i + 1));
   assert.deepEqual(p8.unavailableDays, [14, 15, 16]);
 
+  // Regression tests for "不排" not triggering "排" (allowed)
+  const pNotPai1 = parseQuickRuleText('不排 10/6-9', 2026, 10);
+  assert.equal(pNotPai1.hasAllowedRule, false);
+  assert.equal(pNotPai1.hasUnavailableRule, true);
+  assert.deepEqual(pNotPai1.allowedDays, []);
+  assert.deepEqual(pNotPai1.unavailableDays, [6, 7, 8, 9]);
+
+  const pNotPai2 = parseQuickRuleText('不排10/6-9, 21-25', 2026, 10);
+  assert.equal(pNotPai2.hasAllowedRule, false);
+  assert.deepEqual(pNotPai2.unavailableDays, [6, 7, 8, 9, 21, 22, 23, 24, 25]);
+
+  const pMix1 = parseQuickRuleText('排前半，不排8/14-16', 2026, 8);
+  assert.deepEqual(pMix1.allowedDays, Array.from({ length: 15 }, (_, i) => i + 1));
+  assert.deepEqual(pMix1.unavailableDays, [14, 15, 16]);
+
+  const pMix2 = parseQuickRuleText('不排8/14-16，排前半', 2026, 8);
+  assert.deepEqual(pMix2.allowedDays, Array.from({ length: 15 }, (_, i) => i + 1));
+  assert.deepEqual(pMix2.unavailableDays, [14, 15, 16]);
+
   const settings10 = makeSettings(2026, 10);
   const days10 = generateDefaultMonthDays(2026, 10, true);
 
