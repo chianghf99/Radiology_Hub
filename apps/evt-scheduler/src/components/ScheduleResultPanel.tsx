@@ -107,20 +107,6 @@ export function ScheduleResultPanel({
     ? computeScheduleStats(doctors, days, settings, lockedAssignments)
     : null;
 
-  const eligibleByDay = new Map<number, DoctorConfig[]>();
-  const zeroEligibleUnlockedDays: number[] = [];
-  if (!activeSolution) {
-    for (const d of days) {
-      const list = doctors.filter(
-        (doc) => validateAssignment(doc, settings.year, settings.month, d.day).eligibleHard
-      );
-      eligibleByDay.set(d.day, list);
-      if (list.length === 0 && !lockedAssignments[d.day]) {
-        zeroEligibleUnlockedDays.push(d.day);
-      }
-    }
-  }
-
   const lockedCountByDoc = new Map<string, number>();
   for (const docId of Object.values(lockedAssignments)) {
     lockedCountByDoc.set(docId, (lockedCountByDoc.get(docId) ?? 0) + 1);
@@ -328,19 +314,6 @@ export function ScheduleResultPanel({
           </span>
         </div>
 
-        {!activeSolution && zeroEligibleUnlockedDays.length > 0 && (
-          <div className="mb-2.5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-            <span>
-              注意：
-              <strong>
-                {zeroEligibleUnlockedDays.map((d) => `${settings.month}/${d}`).join('、')}
-              </strong>{' '}
-              目前無人可排（請調整休假或預先指定）
-            </span>
-          </div>
-        )}
-
         {/* Pre-bind / Quick-lock Brush Bar */}
         <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs">
           <span className="inline-flex items-center gap-1 font-semibold text-slate-700 mr-1">
@@ -450,27 +423,10 @@ export function ScheduleResultPanel({
                       ? 'text-emerald-700 font-medium'
                       : 'text-slate-900';
 
-                const dayEligibleList = !activeSolution ? (eligibleByDay.get(cfg.day) ?? []) : null;
-                const eligibleCount = dayEligibleList ? dayEligibleList.length : null;
-                const cellBg = tpDoc
-                  ? tpDoc.color
-                  : eligibleCount === 0
-                    ? '#FEF2F2'
-                    : eligibleCount === 1
-                      ? '#FFFBEB'
-                      : '#FFFFFF';
-                const eligibleTitle =
-                  !tpDoc && dayEligibleList
-                    ? eligibleCount === 0
-                      ? '全員休假或不在限定範圍'
-                      : `可排（${eligibleCount}人）：${dayEligibleList.map((d) => d.name).join('、')}`
-                    : undefined;
-
                 return (
                   <div
                     key={`${wIdx}-${cIdx}`}
                     data-cal-day={cfg.day}
-                    title={eligibleTitle}
                     onPointerDown={(e) => {
                       if (!activeQuickBindDoc) return;
                       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -519,31 +475,14 @@ export function ScheduleResultPanel({
                     </div>
                     <div
                       className="flex h-8 items-center justify-center border border-slate-400 text-xs font-semibold text-slate-900"
-                      style={{ backgroundColor: cellBg }}
+                      style={{ backgroundColor: tpDoc ? tpDoc.color : '#FFFFFF' }}
                     >
                       {tpDoc ? (
                         tpDoc.name
                       ) : (
-                        <>
-                          {eligibleCount === 0 && (
-                            <span className="text-[10px] font-bold text-red-600 group-hover:hidden">
-                              0人可排
-                            </span>
-                          )}
-                          {eligibleCount === 1 && (
-                            <span className="text-[10px] font-semibold text-amber-700 group-hover:hidden">
-                              僅1人
-                            </span>
-                          )}
-                          {eligibleCount !== null && eligibleCount >= 2 && (
-                            <span className="text-[10px] font-normal text-slate-400 group-hover:hidden">
-                              可排 {eligibleCount} 人
-                            </span>
-                          )}
-                          <span className="hidden text-[10px] font-normal text-slate-500 group-hover:inline">
-                            {activeQuickBindDoc ? `+ ${activeQuickBindDoc.name}` : '+ 指定'}
-                          </span>
-                        </>
+                        <span className="text-[10px] font-normal text-slate-300 opacity-0 transition group-hover:opacity-100">
+                          {activeQuickBindDoc ? `+ ${activeQuickBindDoc.name}` : '+ 指定'}
+                        </span>
                       )}
                     </div>
                     <div className="flex h-7 items-center justify-center border border-slate-400 bg-white text-xs text-slate-700">
