@@ -397,6 +397,120 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
+
+        /* 全寬：台灣神經介入導管與微導絲速查 */
+        .catalog-section {
+            max-width: 1200px;
+            margin: 20px auto 0;
+        }
+        .catalog-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0;
+        }
+        .tab-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tab-btn {
+            background: #eef2f5;
+            border: 1px solid var(--border-color);
+            color: var(--primary-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            border-color: var(--accent-color);
+        }
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .catalog-search {
+            min-width: 240px;
+            flex: 1;
+            max-width: 340px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            box-sizing: border-box;
+        }
+        .catalog-table-wrap {
+            overflow-x: auto;
+        }
+        .catalog-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 720px;
+        }
+        .catalog-table th {
+            background: #f4f7fa;
+            color: var(--primary-color);
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .catalog-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            line-height: 1.45;
+        }
+        .catalog-table tbody tr:hover {
+            background: var(--highlight);
+        }
+        .cat-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .cat-guiding { background: #e3f2fd; color: #1565c0; }
+        .cat-dac { background: #e8f5e9; color: #2e7d32; }
+        .cat-microcatheter { background: #f3e5f5; color: #6a1b9a; }
+        .cat-wire { background: #fff3e0; color: #e65100; }
+        .rule-link-btn {
+            background: #eef2f5;
+            border: 1px solid var(--accent-color);
+            color: var(--primary-color);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .rule-link-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+        .code-mono {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            word-break: break-word;
+        }
+        .warn-note {
+            font-size: 0.78rem;
+            color: #c0392b;
+            font-weight: 600;
+            margin-top: 3px;
+        }
     </style>
     
 </head>
@@ -527,6 +641,79 @@
         </div>
     </div>
 
+    <!-- 全寬：台灣神經介入常用導管與微導絲速查 -->
+    <div class="catalog-section">
+        <div class="card">
+            <h2 class="collapsible-header" @click="catalogOpen = !catalogOpen">
+                台灣神經介入常用導管與微導絲速查 (Guiding / DAC / Microcatheter / Wire)
+                <span class="toggle-icon">{{ catalogOpen ? '▲' : '▼' }}</span>
+            </h2>
+            <div v-show="catalogOpen">
+                <div class="catalog-controls">
+                    <div class="tab-group">
+                        <button
+                            v-for="tab in catalogTabs"
+                            :key="tab.key"
+                            class="tab-btn"
+                            :class="{ active: activeCatalogTab === tab.key }"
+                            @click="activeCatalogTab = tab.key">
+                            {{ tab.label }} ({{ catalogCounts[tab.key] || 0 }})
+                        </button>
+                    </div>
+                    <input
+                        type="text"
+                        v-model.trim="catalogQuery"
+                        class="catalog-search"
+                        placeholder="搜尋品名、廠牌、尺寸(088/072/027/014)或代碼...">
+                </div>
+                <div class="catalog-table-wrap">
+                    <table class="catalog-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 13%;">分類</th>
+                                <th style="width: 21%;">產品名稱</th>
+                                <th style="width: 14%;">廠牌 / 代理</th>
+                                <th style="width: 30%;">關鍵規格與臨床定位</th>
+                                <th style="width: 13%;">健保特材代碼</th>
+                                <th style="width: 9%;">給付 / 點數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in filteredCatalog" :key="item.name + item.nhiCode">
+                                <td><span class="cat-badge" :class="'cat-' + item.group">{{ item.groupLabel }}</span></td>
+                                <td>
+                                    <strong>{{ item.name }}</strong>
+                                    <div v-if="item.alert" class="warn-note">{{ item.alert }}</div>
+                                </td>
+                                <td>{{ item.vendor }}</td>
+                                <td>{{ item.spec }}</td>
+                                <td class="code-mono">{{ item.nhiCode }}</td>
+                                <td>
+                                    <button
+                                        v-if="item.rule && hasPolicy(item.rule)"
+                                        class="rule-link-btn"
+                                        @click="openPolicyById(item.rule)">
+                                        {{ item.rule }}
+                                    </button>
+                                    <span v-else-if="item.rule" class="code-mono">{{ item.rule }}</span>
+                                    <div style="font-size:0.82rem; color:var(--text-sub); margin-top:2px;">{{ item.points }}</div>
+                                </td>
+                            </tr>
+                            <tr v-if="filteredCatalog.length === 0">
+                                <td colspan="6" style="text-align:center; padding:20px; color:var(--text-sub);">
+                                    找不到符合「{{ catalogQuery }}」的導管或微導絲
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top:10px; font-size:0.82rem; color:var(--text-sub);">
+                    資料來源：衛福部健保署特材收載品項（A21030000I-E40001-004，核對至 2026/11/22）；點選給付代碼可檢視健保規範。實際備品與規格以院內衛材庫存為準。
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal 視窗 -->
     <div class="modal-overlay" v-if="showModal" @click.self="closeModal">
         <div class="modal-content">
@@ -630,6 +817,46 @@
                                 "effectiveDate": "生效區間：2023-07-01 ～ 2910-12-31",
                                 "content": "一、腦血管病灶栓塞，如腦動靜脈畸形(bAVM)、動靜脈瘻管(AVF)及高血管性腫瘤。\n二、脊椎血管系統之動靜脈畸形(Spinal AVM)或瘻管(Spinal AV fistula)。",
                                 "updateDate": "115-06-27"
+                },
+                {
+                                "id": "I203-12",
+                                "title": "I203-12｜顱內血管支架取栓裝置 / 抽吸取栓裝置｜2023-11-01 ~ 2910-12-31",
+                                "name": "顱內血管支架取栓裝置或顱內血管抽吸取栓裝置",
+                                "effectiveDate": "生效區間：2023-11-01 ～ 2910-12-31",
+                                "content": "一、適用條件（須同時符合）：\n(一) 急性缺血性腦中風發作後 24 小時內（前循環 8–24 小時須於病歷檢附影像報告：CTP、MR 或 CTA collaterals）。\n(二) 影像診斷為顱內大動脈阻塞：內頸動脈(ICA)、大腦中動脈第一段(M1)及第二段(M2)、大腦前動脈(ACA)、基底動脈(BA)、脊椎動脈(VA)。\n(三) 美國國衛院腦中風評估表 (NIHSS) 評分 6 至 30 分（註：與 83106B 處置給付連動）。\n二、數量限制：\n以 1 項特材品項為原則，2 項為上限；若使用單一器械無法打通需申報第 2 項時，須檢附手術報告及影像紀錄備查。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-16",
+                                "title": "I203-16｜血管導入系統 / 傳送導管 (Guiding / DAC)｜2019-02-01 ~ 2910-12-31",
+                                "name": "血管導入系統 / 傳送導管",
+                                "effectiveDate": "生效區間：2019-02-01 ～ 2910-12-31",
+                                "content": "(自1080201生效)\n限顱內介入性治療使用。\n\n※ 常見適用項目：大內腔神經長鞘（Cerebase DA、AXS Infinity LS / Plus、Neuron MAX 088）、顱內支撐/遠端通路導管（Navien、ExtraFlex、Envoy DA、Benchmark 等），現行健保支付點數多為 10,884 點。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-17",
+                                "title": "I203-17｜血管導入裝置 (微導管 / 微導絲 / 導引鞘)｜2020-03-01 ~ 2910-12-31",
+                                "name": "血管導入裝置",
+                                "effectiveDate": "生效區間：2020-03-01 ～ 2910-12-31",
+                                "content": "(自1090301生效)\n一、限用於困難的血管介入術，包含栓塞、取栓、溶栓、血管成形、血管支架、注射治療性藥劑等。\n二、申報時須附上治療前後血管攝影照片。\n\n※ 常見適用項目：標準微導管（Headway、Phenom、Prowler、Excelsior SL-10/XT-17/XT-27 等，單管 7,204 點 / 套組 13,318 點）、微導絲（Synchro、Asahi Chikai、Avigo/Mirage、Hybrid 等，4,374 點）、神經導引鞘（Asahi Fubuki、Cook Flexor Shuttle 等，6,303 點）。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-18",
+                                "title": "I203-18｜液態栓塞系統之輸送微導管 (DMSO / 可拆頭端)｜2020-09-01 ~ 2910-12-31",
+                                "name": "液態栓塞系統之輸送微導管",
+                                "effectiveDate": "生效區間：2020-09-01 ～ 2910-12-31",
+                                "content": "(自1090901生效)\n限用於神經血管動靜脈異常之栓塞治療（限非膠黏性 DMSO 相容液態栓塞微導管）。\n\n※ 常見適用項目：Marathon、Marksman（11,283 點）、Apollo 可拆式頭端微導管（25,700 點）、Sonic 可拆式頭端微導管（25,700 / 30,174 點）。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
                 },
                 {
                                 "id": "A220-1",
@@ -952,6 +1179,97 @@
                 });
             };
 
+            // 台灣神經介入常用導管與微導絲速查（資料來源：健保署 A21030000I-E40001-004，核對至 2026/11/22）
+            const catalogOpen = ref(true);
+            const activeCatalogTab = ref('all');
+            const catalogQuery = ref('');
+            const catalogTabs = [
+                { key: 'all', label: '全部' },
+                { key: 'guiding', label: 'Guiding / 長鞘 / BGC' },
+                { key: 'dac', label: '中繼 / DAC / 抽吸' },
+                { key: 'microcatheter', label: '微導管' },
+                { key: 'wire', label: '微導絲' }
+            ];
+
+            const neuroCatheterCatalog = ref([
+                // Guiding / Long Sheath / BGC (12)
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Cerebase DA Guide Sheath', vendor: 'Cerenovus / 壯生', spec: '6F Long Sheath，ID 0.090"，長度 70/80/90/95 cm（大內腔遠端導引長鞘）', nhiCode: 'CMV01GS900CM', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'AXS Infinity LS Long Sheath', vendor: 'Stryker / 史賽克', spec: '6F Long Sheath，ID 0.088"，長度 70/80/90 cm', nhiCode: 'CMV01AXSLSS9', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'AXS Infinity LS Plus', vendor: 'Stryker / 史賽克', spec: '6F Long Sheath，ID 0.091"，長度 70/80/90 cm（加大內腔版）', nhiCode: 'CMV01AXSPSS9', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Neuron MAX 088', vendor: 'Penumbra / 科達', spec: '6F Long Sheath，ID 0.088"，長度 70/80/90/100 cm（可搭 6F Select 導管 CMV01PNS6FUF）', nhiCode: 'CMV016FMLSUF', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Neuron 070 / Benchmark', vendor: 'Penumbra / 科達', spec: '6F 顱內通路導引導管（Neuron 070 ID 0.070"；Benchmark ID 0.071"，95/105/115 cm）', nhiCode: 'CMV0107056UF / CMV01BMK6FUF', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Envoy DA / Envoy Guiding', vendor: 'Cerenovus / 壯生', spec: '6F 遠端導引導管（95/105 cm）；另一般版 Envoy 6F（CGPG156FXBCM，1,435 點）', nhiCode: 'CMV0195105CM', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Asahi Fubuki', vendor: 'Asahi / 朝日英達科', spec: '6F/7F/8F 神經血管導引導管（80–110 cm，高支撐力）', nhiCode: 'CMV0280130AS', rule: 'I203-17', points: '6,303 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Cook Flexor Shuttle', vendor: 'Cook / 曲克', spec: '強化編織導引長鞘（6F–8F，抗折性佳，CAS / EVT 常用）', nhiCode: 'CMV02KSAW3CK', rule: 'I203-17', points: '6,303 點' },
+                { group: 'guiding', groupLabel: 'Guiding / 長鞘', name: 'Locaste 8F / Lonsix / JSSK', vendor: 'LeeKai(惠澤) / Tonbridge(邵博士) / JSSK(科達)', spec: '神經導引導管及長鞘（80–100 cm）', nhiCode: 'CMV01PCAZZ3V / CMV01LLSZZ29 / CMV01ELSZZ3A', rule: 'I203-16', points: '10,884 點' },
+                { group: 'guiding', groupLabel: 'Guiding / BGC', name: 'FlowGate² Balloon Guide (BGC)', vendor: 'Stryker / 史賽克', spec: '8F 球囊導引導管，ID 0.084"，長度 85/95 cm（近端血流阻斷）', nhiCode: 'CME02FLGATS9', rule: 'I203-6', points: '33,466 點' },
+                { group: 'guiding', groupLabel: 'Guiding / BGC', name: 'Cello Balloon Guide (BGC)', vendor: 'Medtronic / 美敦力', spec: '7F/8F/9F 球囊導引導管（75–95 cm，近端血流阻斷）', nhiCode: 'CME02CEL16M4', rule: 'I203-4', points: '29,261 點' },
+                { group: 'guiding', groupLabel: 'Guiding / BGC', name: 'Fullblock Balloon Guide (BGC)', vendor: 'HeartCare 心瑋 / 巴迪', spec: '8F/9F 封堵球囊導引導管（80/95 cm）', nhiCode: 'CME02SMBGC0B', rule: 'I203-4', points: '29,261 點' },
+
+                // Intermediate / DAC / Aspiration (12)
+                { group: 'dac', groupLabel: '中繼 / DAC', name: 'Navien Intracranial Support', vendor: 'Medtronic / 美敦力', spec: '5F (ID 0.058", 105–130 cm) / 6F (ID 0.072", 95–130 cm)，動脈瘤/FD/栓塞主力中繼導管', nhiCode: 'CMV01NARFXV9', rule: 'I203-16', points: '10,884 點' },
+                { group: 'dac', groupLabel: '中繼 / DAC', name: 'ExtraFlex DAC', vendor: 'HeartCare 心瑋 / 巴迪', spec: '5F (105–130 cm) / 6F (95–130 cm)，遠端通路中繼導管', nhiCode: 'CMV01SMDAC0B', rule: 'I203-16', points: '10,884 點' },
+                { group: 'dac', groupLabel: '中繼 / DAC', name: 'Freway DAC', vendor: 'TJWY 泰杰偉業 / 惠澤生醫', spec: '5F (0.058") / 6F (0.072")，95–130 cm 遠端通路導管', nhiCode: 'CMV02FREZZ4W', rule: 'I203-16', points: '10,884 點' },
+                { group: 'dac', groupLabel: '中繼 / DAC', name: 'Valent Support Catheter', vendor: 'JSSK 久事神康 / 科達', spec: '044 (115–139 cm) / 060 (115–132 cm) 顱內支撐導管', nhiCode: 'CMV01VSCZZ3A', rule: 'I203-16', points: '10,884 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'SOFIA / SOFIA Plus', vendor: 'MicroVention / 禾順儀器', spec: '5F (ID 0.055", 125 cm) / 6F Plus (ID 0.070", 125/131 cm)，取栓抽吸兼中繼導管', nhiCode: 'CMB02DA5STMS / CMB02DA6STMS', rule: 'I203-12', points: '82,683 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'AXS Catalyst 5 / 6 / 7', vendor: 'Stryker / 史賽克', spec: 'ID 0.058" / 0.060" / 0.068"（115–132 cm），遠端引導/抽吸導管', nhiCode: 'CMB02AXS01S9', rule: 'I203-12', points: '82,683 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'AXS Vecta 46 / 71 / 74', vendor: 'Stryker / 史賽克', spec: '71/74 大內腔（115–132 cm）及 46 遠端小口徑（125–160 cm）中介抽吸導管', nhiCode: 'CMB02AXS02S9 / CMB02AXS03S9', rule: 'I203-12', points: '82,683 / 36,090 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'Cereglide 42 / 57 / 71', vendor: 'Cerenovus / 壯生', spec: '57/71（115–137 cm）及 42（115–160 cm）中介抽吸導管（另有 Embovac 71: CMB02711CACM）', nhiCode: 'CMB02NNC71CM / CMB02NNC42CM', rule: 'I203-12', points: '82,683 / 36,090 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'React 68 / 71', vendor: 'Medtronic / 美敦力', spec: 'ID 0.068" / 0.071"（132 cm）顱內抽吸導管', nhiCode: 'CMB02REACTV9', rule: 'I203-12', points: '82,683 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'Penumbra RED 43 / 62 / 68 / 72', vendor: 'Penumbra / 科達', spec: '全尺寸再灌流抽吸導管（另有 3MAX/4MAX: CMB02MAXC0UF 36,090 點）', nhiCode: 'CMB02RED62UF', rule: 'I203-12', points: '82,683 點' },
+                { group: 'dac', groupLabel: '中繼 / 抽吸', name: 'Flowplus / Esperance', vendor: 'HeartCare(巴迪) / Wallaby(元宇)', spec: '4F–6F 及 3F 遠端顱內抽吸導管（Esperance 另含 phenox pHLO）', nhiCode: 'CMB02WMASC0B / CMB02E1793NP', rule: 'I203-12', points: '82,683 / 36,090 點' },
+                { group: 'dac', groupLabel: '中繼 / DAC', name: 'NeuroBridge', vendor: 'Acandis / 邵博士', spec: '顱內支撐導管', nhiCode: 'CMV01NBC159G', rule: 'I203-16', points: '10,884 點', alert: '健保預告 116/02/01 起停用' },
+
+                // Microcatheter (11)
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Headway 17 / 21 / 27 / Duo', vendor: 'MicroVention / 禾順儀器', spec: 'ID 0.017"(Coil/LVIS Jr)、0.021"(LVIS/Atlas)、0.027"(FRED FD)、Duo 0.0165"(DMSO 相容)；單管 7,204 / 含配件組 13,318', nhiCode: 'CMV02MC172MS / CMV01HEADWMS', rule: 'I203-17', points: '7,204 / 13,318 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Phenom 17 / 21 / 27', vendor: 'Medtronic / 美敦力', spec: 'ID 0.017"(Coil)、0.021"(Solitaire/Stent)、0.027"(Pipeline FD 主力導管)，150/160 cm，DMSO 相容', nhiCode: 'CMV01FG111M4', rule: 'I203-17', points: '7,204 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Prowler Select Plus / Prowler', vendor: 'Cerenovus / 壯生', spec: 'Select Plus ID 0.021"(Enterprise II 專用，150/160 cm)；Prowler 10/14/LP ES (0.0165")', nhiCode: 'CMV01MC160CM / CMV01606S1CM / CMV01606S2CM', rule: 'I203-17', points: '7,204 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Excelsior SL-10 / XT-17 / XT-27', vendor: 'Stryker / 史賽克', spec: 'SL-10 (0.0165", Coil/Atlas 主力)、XT-17 (0.017", Atlas/Coil)、XT-27 (0.027", Surpass Evolve FD)', nhiCode: 'CMV0149181S9 / CMV013XT17S9 / CMV013XT27S9', rule: 'I203-17', points: '7,204 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Trevo Trak 21 / Trevo MC', vendor: 'Stryker / 史賽克', spec: '取栓專用微導管套組（搭配 Trevo Stent Retriever）', nhiCode: 'CMV01TRAMCS9', rule: 'I203-17', points: '13,318 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Echelon 10/14 & Rebar 18/27', vendor: 'Medtronic / 美敦力', spec: 'Echelon 10 (0.017", Coil/DMSO)、Rebar 18 (0.021") / 27 (0.027")，含導線套組', nhiCode: 'CMV01ECHL0V9 / CMV01REBARV9', rule: 'I203-17', points: '13,318 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Marksman', vendor: 'Medtronic / 美敦力', spec: 'ID 0.027"（135/150/160 cm，Pipeline 輸送導管 / DMSO 相容）', nhiCode: 'CMV0755105V9', rule: 'I203-18', points: '11,283 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Marathon', vendor: 'Medtronic / 美敦力', spec: 'Flow-directed 微導管（Distal 1.5F，ID 0.013"，bAVM/dAVF 液態栓塞，DMSO 相容）', nhiCode: 'CMV0755055V9', rule: 'I203-18', points: '11,283 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Apollo (Detachable-tip)', vendor: 'Medtronic / 美敦力', spec: '可拆式頭端微導管（1.5/3/5 cm 脫離段，Onyx 液態栓塞防卡管，DMSO 相容）', nhiCode: 'CMV0724475V9', rule: 'I203-18', points: '25,700 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'Sonic (Detachable-tip)', vendor: 'Balt / 悅佳興', spec: 'Flow-directed 可拆式頭端微導管（1.2F/1.5F，15–45 mm 脫離段，DMSO 相容）', nhiCode: 'CMV0700WHBBL / CMV0737741BL', rule: 'I203-18', points: '30,174 / 25,700 點' },
+                { group: 'microcatheter', groupLabel: '微導管', name: 'NeuroSlider / pNOVUS 21 / HeartCare MC', vendor: 'Acandis(邵博士) / phenox(元宇) / 心瑋(巴迪)', spec: 'NeuroSlider 17/21/27、pNOVUS 21、心瑋 21/27 神經微導管', nhiCode: 'CMV02NSM029G / CMV01PNV210K / CMV02SMMC20B', rule: 'I203-17', points: '7,204 / 13,318 點' },
+
+                // Microguidewire (7)
+                { group: 'wire', groupLabel: '微導絲', name: 'Synchro² / Synchro Select', vendor: 'Stryker / 史賽克', spec: '0.014" (Soft / Standard / Support) 及 0.010"，200/215/300 cm，扭力傳導佳', nhiCode: 'CMV03SYNCHS9', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Asahi Chikai 008 / 10 / 14 / 18', vendor: 'Asahi / 朝日英達科', spec: '0.008" (200 cm)、0.010" (200/300 cm)、0.014" (200/300 cm)、0.018" (Black 18, 200 cm)，塑形保持力佳', nhiCode: 'CMV0101418AS / CMV0102636AS', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Avigo (0.014") / Mirage (0.008")', vendor: 'Medtronic / 美敦力', spec: 'Avigo 0.014" (205 cm，親水塑形)；Mirage 0.008" (200 cm，搭 Marathon 等 flow-directed 微導管)', nhiCode: 'CMV03MT1GWV9', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Hybrid 007 / 008 / 1214 / 014', vendor: 'Balt / 悅佳興', spec: '0.007" / 0.008" (搭 Sonic 遠端 AVM/AVF)、0.012"–0.014" (200/300 cm)', nhiCode: 'CMV0335008BL', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Transend', vendor: 'Stryker / 波士頓科技', spec: '0.014" (EX Soft / Floppy / Platinum) / 0.010"，205/300 cm', nhiCode: 'CMV0346805SB', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Tarvos / Flager', vendor: 'LeeKai / TJWY (惠澤生醫)', spec: '0.014"（200/315/320 cm）神經血管微導絲', nhiCode: 'CMV03TARZZ3V / CMV01FLAZZ4W', rule: 'I203-17', points: '4,374 點' },
+                { group: 'wire', groupLabel: '微導絲', name: 'Traxcess 14', vendor: 'MicroVention / 禾順儀器', spec: '0.014"（200 cm）微導絲（臨床改用 Chikai / Synchro 等替代）', nhiCode: '—', rule: '—', points: '—', alert: '原許可證逾期已取消健保給付' }
+            ]);
+
+            const catalogCounts = computed(() => {
+                const counts = { all: neuroCatheterCatalog.value.length };
+                neuroCatheterCatalog.value.forEach(item => {
+                    counts[item.group] = (counts[item.group] || 0) + 1;
+                });
+                return counts;
+            });
+
+            const filteredCatalog = computed(() => {
+                const q = catalogQuery.value.toLowerCase();
+                return neuroCatheterCatalog.value.filter(item => {
+                    if (activeCatalogTab.value !== 'all' && item.group !== activeCatalogTab.value) return false;
+                    if (!q) return true;
+                    return [item.name, item.vendor, item.spec, item.nhiCode, item.rule, item.groupLabel]
+                        .some(field => (field || '').toLowerCase().includes(q));
+                });
+            });
+
+            const hasPolicy = (id) => {
+                return nhiPolicies.value.some(p => p.id === id);
+            };
+
+            const openPolicyById = (id) => {
+                const found = nhiPolicies.value.find(p => p.id === id);
+                if (found) openModal(found);
+            };
+
             return {
                 inventory, nhiPolicies, businessContacts, procedurePolicies,
                 showModal, selectedPolicy, contactsOpen, policiesOpen, proceduresOpen,
@@ -960,7 +1278,10 @@
                 copyOutput, increment, decrement,
                 applyPreset, resetAllQty,
                 hasVcdSelected, vcdReminderText, copyVcdReminder,
-                hasCoilSelected, coilReminderText, copyCoilReminder
+                hasCoilSelected, coilReminderText, copyCoilReminder,
+                catalogOpen, activeCatalogTab, catalogQuery, catalogTabs,
+                neuroCatheterCatalog, catalogCounts, filteredCatalog,
+                hasPolicy, openPolicyById
             };
         }
     }).mount('#app');
