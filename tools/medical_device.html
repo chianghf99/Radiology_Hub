@@ -483,6 +483,11 @@
         .cat-dac { background: #e8f5e9; color: #2e7d32; }
         .cat-microcatheter { background: #f3e5f5; color: #6a1b9a; }
         .cat-wire { background: #fff3e0; color: #e65100; }
+        .cat-retriever { background: #fdecea; color: #b71c1c; }
+        .cat-balloon { background: #e0f7fa; color: #006064; }
+        .cat-embolic { background: #fff8e1; color: #8d6e00; }
+        .cat-cas { background: #e8eaf6; color: #283593; }
+        .cat-aneurysm { background: #fce4ec; color: #880e4f; }
         .rule-link-btn {
             background: #eef2f5;
             border: 1px solid var(--accent-color);
@@ -641,11 +646,11 @@
         </div>
     </div>
 
-    <!-- 全寬：台灣神經介入常用導管與微導絲速查 -->
+    <!-- 全寬：台灣神經介入醫材全品項速查 -->
     <div class="catalog-section">
         <div class="card">
             <h2 class="collapsible-header" @click="catalogOpen = !catalogOpen">
-                台灣神經介入常用導管與微導絲速查 (Guiding / DAC / Microcatheter / Wire)
+                台灣神經介入醫材全品項速查 (導管 / 取栓 / 球囊 / 栓塞 / 支架 / 動脈瘤)
                 <span class="toggle-icon">{{ catalogOpen ? '▲' : '▼' }}</span>
             </h2>
             <div v-show="catalogOpen">
@@ -664,7 +669,7 @@
                         type="text"
                         v-model.trim="catalogQuery"
                         class="catalog-search"
-                        placeholder="搜尋品名、廠牌、尺寸(088/072/027/014)或代碼...">
+                        placeholder="搜尋品名、廠牌、尺寸(088/072/027/014)、適應症或代碼...">
                 </div>
                 <div class="catalog-table-wrap">
                     <table class="catalog-table">
@@ -849,6 +854,16 @@
                                 "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
                 },
                 {
+                                "id": "I203-14",
+                                "title": "I203-14｜栓塞微粒球 (Embosphere / Embozene / Contour PVA)｜現行有效",
+                                "name": "栓塞微粒球 (Microspheres / PVA)",
+                                "effectiveDate": "生效區間：現行有效",
+                                "content": "一、適用範圍：\n(一) 高血流性腫瘤之術前栓塞（排除肝癌及子宮肌瘤）。\n(二) 動靜脈畸形 (AVM)。\n\n※ 常見收載品項（免事審）：Embosphere / Embozene（1 ml 6,120 點、2 ml 9,227 點）、Contour PVA（2,241 點）。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
                                 "id": "I203-16",
                                 "title": "I203-16｜血管導入系統 / 傳送導管 (Guiding / DAC)｜2019-02-01 ~ 2910-12-31",
                                 "name": "血管導入系統 / 傳送導管",
@@ -879,6 +894,46 @@
                                 "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
                 },
                 {
+                                "id": "I203-21",
+                                "title": "I203-21｜內部鎖固式 / 可分離周邊栓塞線圈 (Concerto / Interlock / Retracta)｜現行有效",
+                                "name": "內部鎖固式纖維栓塞線圈",
+                                "effectiveDate": "生效區間：現行有效",
+                                "content": "一、適應症：\n限動靜脈畸形、其他血管病灶或腫瘤栓塞術患者。\n二、使用規範：\n(一) 限使用在高速血流處栓塞、動靜脈瘻管交界處、栓塞處有重要血管分支、寬頸動脈瘤，及其他需要精準定位的栓塞治療。\n(二) 須附治療前後血管攝影照片申報。\n(三) 每次治療至多使用二個內部鎖固纖維式線圈。\n\n※ 常見收載品項（免事審，13,320 點）：Concerto (PGLA/Nylon)、Interlock / Interlock-35、Retracta。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-22",
+                                "title": "I203-22｜可吸收性明膠栓塞微粒 (Eggel / Next / PL Micromed)｜現行有效",
+                                "name": "可吸收性栓塞微粒球",
+                                "effectiveDate": "生效區間：現行有效",
+                                "content": "一、適應症：\n(一) 符合 33144B 血管阻塞術-Lipiodol 之肝癌或神經內分泌腫瘤肝轉移接受 TACE 治療者。\n(二) 符合 33075B 之急症出血血管阻塞術：消化道出血（藥物或內視鏡治療無效/無法執行）、肝腫瘤破裂出血生命徵象不穩、嚴重產後大出血 (O72) 經保守治療仍持續出血者。\n二、數量限制：\n除產後大出血至多可申報二瓶外，其餘每次限用一瓶。\n\n※ 常見收載品項（免事審，2,691 點）：Eggel、Next、PL Micromed。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-23",
+                                "title": "I203-23｜液態栓塞系統-周邊血管 (Onyx 周邊版)｜現行有效",
+                                "name": "液態栓塞系統-周邊血管",
+                                "effectiveDate": "生效區間：現行有效",
+                                "content": "一、適應症：\n符合診療項目 33075B「血管阻塞術」之周邊動靜脈畸形或瘻管（如 ICD-10-CM：I28.0 肺血管動靜脈瘻管、I77.0 後天性動靜脈瘻管、Q25.72、Q27.30 等）。\n二、使用規範：\n須事前審查；依實際使用劑量申報。\n\n※ 現行收載品項：Onyx 周邊版（1.5 ml 35,773 點 / 6 ml 86,950 點）。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "I203-31",
+                                "title": "I203-31｜液態栓塞輔助暫時閉塞導管 (Balt Temporary Occlusion)｜2024-08-01 ~ 2910-12-31",
+                                "name": "液態栓塞輔助暫時閉塞導管",
+                                "effectiveDate": "生效區間：2024-08-01 ～ 2910-12-31",
+                                "content": "(自1130801生效)\n一、適應症：\n用於液態栓塞劑治療顱內動靜脈畸形或硬腦膜動靜脈瘻管（ICD-10-CM：Q28.2、I77.0）時，用以防止液態栓塞劑流入動脈或靜脈端。\n二、使用規範：\n(一) 限搭配「液態栓塞系統（中樞神經血管，I203-26）」使用。\n(二) 每次使用以 1 支為原則；若超過 1 支須檢附病歷說明理由及影像備查。\n\n※ 現行收載品項（免事審，40,159 點）：Balt Temporary Occlusion Catheter (CME0235142BL)。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
                                 "id": "A220-1",
                                 "title": "A220-1｜頸動脈支架CAROTID STENT｜2023-01-01 ~ 2910-12-31",
                                 "name": "頸動脈支架CAROTID STENT",
@@ -896,6 +951,26 @@
                                 "content": "周邊血管支架(含人工血管)之給付規定(自1060701生效)\n1.周邊血管動脈瘤。\n2.周邊血管非典型動脈瘤，包括偽動脈瘤、動脈瘤合併感染、動靜脈瘻管。\n3.周邊血管先天性或創傷性動靜脈異常交通。\n4.主動脈人工血管支架手術中用以維持重要分枝血管暢通。\n5.洗腎用人工血管動靜脈瘻管之人工血管與靜脈接合處狹窄，經氣球擴張後，回縮性病灶在三個月內須作兩次以上之氣球擴張者。\n6.下肢動脈阻塞性疾病，符合下列二者之一：\n(1)藥物無法改善之間歇性跛行(ABI<0.7)：影像檢查顯示為狹窄程度大於75%且長度大於16cm之淺股動脈(SFA)病灶，且必須於血管攝影下至少有一條通往足部之血管或合併進行膝下血管整形術。\n(2)危急性肢體缺血(ABI<0.4,resting pain or poor wound healing)：為保留肢體免於截肢，但必須於血管攝影下至少有一條通往足部之血管或合併進行膝下血管整形術。\n7.主動脈至雙側總髂動脈完全阻塞。",
                                 "sourceDoc": "全民健康保險特殊材料給付規定（11503.ods）",
                                 "updateDate": "115-02-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "A220-11",
+                                "title": "A220-11｜周邊動脈球擴式覆膜支架 (VIABAHN VBX / BeGraft / Advanta V12)｜現行有效",
+                                "name": "周邊動脈血管支架及傳輸裝置 (球擴式覆膜支架)",
+                                "effectiveDate": "生效區間：現行有效",
+                                "content": "限用於符合下列適應症之一者：\n1. 周邊血管動脈瘤。\n2. 周邊血管非典型動脈瘤，包括偽動脈瘤、動脈瘤合併感染、動靜脈瘻管。\n3. 周邊血管先天性或創傷性動靜脈異常交通。\n4. 主動脈人工血管支架手術中用以維持重要分枝血管暢通。\n5. 主動脈至雙側總髂動脈完全阻塞。\n\n※ 常見收載品項（免事審）：GORE VIABAHN VBX（83,410 / 96,580 點）、BeGraft（79,852 / 95,078 點）、Advanta V12（79,852 點）。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
+                                "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
+                },
+                {
+                                "id": "B301-4",
+                                "title": "B301-4｜血栓濾過導引線系統 / 遠端腦保護傘 (SpiderFX / FilterWire / Emboshield)｜2015-05-01 ~ 2910-12-31",
+                                "name": "血栓濾過導引線系統 (Embolic Protection Device)",
+                                "effectiveDate": "生效區間：2015-05-01 ～ 2910-12-31",
+                                "content": "(自1040501生效)\n給付適應症：\n1. 實施頸動脈擴張術及血管支架放置術 (CAS)。\n2. 冠狀動脈繞道後，隱靜脈狹窄之成形治療。\n\n※ 現行收載品項（免事審，31,527 點）：SpiderFX、FilterWire EZ、Emboshield NAV6。",
+                                "sourceDoc": "全民健康保險特殊材料給付規定",
+                                "updateDate": "115-12-24",
                                 "url": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html"
                 },
                 {
@@ -1208,7 +1283,12 @@
                 { key: 'guiding', label: 'Guiding / 長鞘 / BGC' },
                 { key: 'dac', label: '中繼 / DAC / 抽吸' },
                 { key: 'microcatheter', label: '微導管' },
-                { key: 'wire', label: '微導絲' }
+                { key: 'wire', label: '微導絲' },
+                { key: 'retriever', label: '取栓支架' },
+                { key: 'balloon', label: '重塑球囊' },
+                { key: 'embolic', label: '液態 / 微粒 / 周邊栓塞' },
+                { key: 'cas', label: 'CAS / 保護傘 / 覆膜' },
+                { key: 'aneurysm', label: '動脈瘤 / 狹窄植入物' }
             ];
 
             const neuroCatheterCatalog = ref([
@@ -1260,7 +1340,99 @@
                 { group: 'wire', groupLabel: '微導絲', name: 'Hybrid 007 / 008 / 1214 / 014', vendor: 'Balt / 悅佳興', spec: '0.007" / 0.008" (搭 Sonic 遠端 AVM/AVF)、0.012"–0.014" (200/300 cm)', nhiCode: 'CMV0335008BL', rule: 'I203-17', points: '4,374 點' },
                 { group: 'wire', groupLabel: '微導絲', name: 'Transend', vendor: 'Stryker / 波士頓科技', spec: '0.014" (EX Soft / Floppy / Platinum) / 0.010"，205/300 cm', nhiCode: 'CMV0346805SB', rule: 'I203-17', points: '4,374 點' },
                 { group: 'wire', groupLabel: '微導絲', name: 'Tarvos / Flager', vendor: 'LeeKai / TJWY (惠澤生醫)', spec: '0.014"（200/315/320 cm）神經血管微導絲', nhiCode: 'CMV03TARZZ3V / CMV01FLAZZ4W', rule: 'I203-17', points: '4,374 點' },
-                { group: 'wire', groupLabel: '微導絲', name: 'Traxcess 14', vendor: 'MicroVention / 禾順儀器', spec: '0.014"（200 cm）微導絲（臨床改用 Chikai / Synchro 等替代）', nhiCode: '—', rule: '—', points: '—', alert: '原許可證逾期已取消健保給付' }
+                { group: 'wire', groupLabel: '微導絲', name: 'Traxcess 14', vendor: 'MicroVention / 禾順儀器', spec: '0.014"（200 cm）微導絲（臨床改用 Chikai / Synchro 等替代）', nhiCode: '—', rule: '—', points: '—', alert: '原許可證逾期已取消健保給付' },
+
+                // Stent Retriever (10)
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Solitaire X', vendor: 'Medtronic / 美敦力', spec: '急性中風取栓支架（新一代顯影點設計，搭 0.021" 微導管）', nhiCode: 'CMB01SFR44M4', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Solitaire Platinum', vendor: 'Medtronic / 美敦力', spec: '急性中風取栓支架（白金顯影節段）', nhiCode: 'CMB01S3PTTV9', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Trevo ProVue', vendor: 'Stryker / 史賽克', spec: '全顯影急性中風取栓支架（搭 Trevo Trak 21 / XT-27）', nhiCode: 'CMB0190184S9', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'EmboTrap III', vendor: 'Cerenovus / 壯生', spec: '雙層分節網籃取栓支架（含遠端防碎屑網籃）', nhiCode: 'CMB01EMBT3CM', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'ERIC', vendor: 'MicroVention / 禾順儀器', spec: '多球體編織微網取栓裝置（可走小口徑微導管）', nhiCode: 'CMB01ER17XMS', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Tigertriever', vendor: 'Rapid Medical / 禾新醫療', spec: '手動可調張開直徑取栓網（依血管口徑微調徑向力）', nhiCode: 'CMB01TRPZZ0A', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'pRESET', vendor: 'phenox / 元澤', spec: '螺旋開縫閉環取栓支架', nhiCode: 'CMB01RESET0K', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'CatchView', vendor: 'Balt / 悅佳興', spec: '編織雷射切割取栓支架（含小型血管規格）', nhiCode: 'CMB0137665BL', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Penumbra 3D', vendor: 'Penumbra / 科達', spec: '3D 開放式室格取栓支架（常搭 Penumbra RED 抽吸）', nhiCode: 'CMB01PSR3DUF', rule: 'I203-12', points: '119,414 點' },
+                { group: 'retriever', groupLabel: '取栓支架', name: 'Aperio', vendor: 'Acandis / 邵博士', spec: '混合網孔取栓支架', nhiCode: 'CMB01ATD079G', rule: 'I203-12', points: '119,414 點' },
+
+                // Remodeling Balloon (5)
+                { group: 'balloon', groupLabel: '重塑球囊', name: 'Scepter C / XC', vendor: 'MicroVention / 禾順儀器', spec: '雙腔閉塞球囊（C 順應 / XC 超順應，0.0165" 內腔可兼作支架輸送或 DMSO 栓塞）', nhiCode: 'CME02BCXXXMS', rule: 'I203-4', points: '29,261 點' },
+                { group: 'balloon', groupLabel: '重塑球囊', name: 'Eclipse 2L / Copernic 2L', vendor: 'Balt / 悅佳興', spec: '雙腔暫時閉塞球囊導管（寬頸動脈瘤重塑）', nhiCode: 'CME0235130BL', rule: 'I203-4', points: '29,261 點' },
+                { group: 'balloon', groupLabel: '重塑球囊', name: 'HyperGlide', vendor: 'Medtronic / 美敦力', spec: '單腔順應性閉塞球囊系統（含 Guidewire 與注射器，適合側壁寬頸動脈瘤）', nhiCode: 'CME02GL1DEV9', rule: 'I203-4', points: '31,554 點' },
+                { group: 'balloon', groupLabel: '重塑球囊', name: 'HyperForm', vendor: 'Medtronic / 美敦力', spec: '高順應性閉塞球囊系統（適合分枝處寬頸動脈瘤、BTO、AVM；不可與 HyperGlide 併報）', nhiCode: 'CME02HYPERV9', rule: 'I203-6', points: '33,466 點' },
+                { group: 'balloon', groupLabel: '重塑球囊', name: 'Balt Temporary Occlusion Catheter', vendor: 'Balt / 悅佳興', spec: '液態栓塞專用暫時閉塞球囊（搭 I203-26 防液態栓塞劑逆流，限 Q28.2 / I77.0）', nhiCode: 'CME0235142BL', rule: 'I203-31', points: '40,159 點' },
+
+                // Liquid / Particles / Peripheral Embolics (13)
+                { group: 'embolic', groupLabel: '液態栓塞', name: 'Onyx (中樞神經版)', vendor: 'Medtronic / 美敦力', spec: 'EVOH + 鉭粉 DMSO 液態栓塞劑（18 / 34，bAVM / dAVF / 高血管腫瘤，免事審）', nhiCode: 'CMV0710570V9', rule: 'I203-26', points: '55,004 點' },
+                { group: 'embolic', groupLabel: '液態栓塞', name: 'Squid', vendor: 'Balt / 悅佳興', spec: 'EVOH + 微粒化鉭粉 DMSO 液態栓塞劑（12 / 18，低黏度滲透佳，免事審）', nhiCode: 'CMV0735170BL', rule: 'I203-26', points: '55,004 點' },
+                { group: 'embolic', groupLabel: '液態栓塞', name: 'PHIL', vendor: 'MicroVention / 禾順儀器', spec: '碘化共聚物 DMSO 液態栓塞系統（非鉭粉、顯影均勻且少 CT 偽影，免事審）', nhiCode: 'CMV07LEN10MS', rule: 'I203-26', points: '36,669 點' },
+                { group: 'embolic', groupLabel: '液態栓塞', name: 'Onyx (周邊血管版)', vendor: 'Medtronic / 美敦力', spec: '周邊動靜脈畸形/瘻管液態栓塞劑（1.5 ml 35,773 點 / 6 ml 86,950 點，須事審）', nhiCode: 'CMV07NLE15M4 / CMV07NLE60M4', rule: 'I203-23', points: '35,773 / 86,950 點' },
+                { group: 'embolic', groupLabel: '微球粒栓塞', name: 'Embosphere', vendor: 'Merit / 美瑞特', spec: '三丙烯明膠微球粒（頭頸腫瘤術前 TAE / AVM，1 ml 6,120 / 2 ml 9,227 點，免事審）', nhiCode: 'CMW01210GHQK / CMW01120GHQK', rule: 'I203-14', points: '6,120 / 9,227 點' },
+                { group: 'embolic', groupLabel: '微球粒栓塞', name: 'Embozene', vendor: 'Varian / 理工科技', spec: '校準色彩微球粒（40–1300 µm，1 ml 6,120 / 2 ml 9,227 點，免事審）', nhiCode: 'CMW01EZ0ZZ3C / CMW01EZ1ZZ3C', rule: 'I203-14', points: '6,120 / 9,227 點' },
+                { group: 'embolic', groupLabel: '微粒栓塞', name: 'Contour PVA', vendor: 'Boston Scientific / 波士頓', spec: '聚乙烯醇 (PVA) 栓塞微粒（1 cc，免事審）', nhiCode: 'CMW01CNTURSB', rule: 'I203-14', points: '2,241 點' },
+                { group: 'embolic', groupLabel: '明膠微粒', name: 'Eggel / Next / PL Micromed', vendor: 'ENGAIN(元宇) / NEXT(禾順) / PL(銘振)', spec: '可吸收性明膠栓塞微粒（TACE / 急症出血 33075B，每次限 1 瓶，免事審）', nhiCode: 'CMW01EGGEL27 / CMW01NEXZZ21 / CMW01SGSZZ31', rule: 'I203-22', points: '2,691 點' },
+                { group: 'embolic', groupLabel: '周邊線圈', name: 'Concerto (PGLA / Nylon)', vendor: 'Medtronic / 美敦力', spec: '周邊可分離帶纖維線圈（高速血流/AVF 交界，每次至多 2 顆，免事審）', nhiCode: 'CMV03PVHLXV9 / CMV03NVHLXV9', rule: 'I203-21', points: '13,320 點' },
+                { group: 'embolic', groupLabel: '周邊線圈', name: 'Interlock / Interlock-35', vendor: 'Boston Scientific / 荷商波士頓', spec: '內部鎖固式帶纖維可分離線圈（0.018" / 0.035"，每次至多 2 顆，免事審）', nhiCode: 'CMV0321759SB / CMV0324894SB', rule: 'I203-21', points: '13,320 點' },
+                { group: 'embolic', groupLabel: '周邊線圈', name: 'Retracta', vendor: 'Cook / 曲克', spec: '可回收分離式周邊栓塞線圈（每次至多 2 顆，免事審）', nhiCode: 'CMV03TRAC1CK', rule: 'I203-21', points: '13,320 點' },
+                { group: 'embolic', groupLabel: 'Pushable線圈', name: 'Nester / Tornado / Hilal / MReye', vendor: 'Cook / 曲克', spec: 'Pushable 帶纖維周邊栓塞線圈（0.018" / 0.035"，鼻出血/外頸分支 TAE，免事審）', nhiCode: 'CMV04M007NCK / CMV04M004NCK / CMV04M005NCK', rule: 'I203-1', points: '2,871 點' },
+                { group: 'embolic', groupLabel: 'Pushable線圈', name: 'Fibered Platinum Coil', vendor: 'Boston Scientific / 波士頓', spec: 'Pushable 白金帶纖維栓塞線圈（免事審）', nhiCode: 'CMV0437230SB', rule: 'I203-1', points: '2,871 點' },
+
+                // CAS Stents / Protection Devices / Covered Stents (16)
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'Carotid Wallstent', vendor: 'Boston Scientific / 波士頓', spec: '閉環式 (Closed-cell) 頸動脈支架，斑塊覆蓋率高（免事審）', nhiCode: 'CBC01SCH65SB', rule: 'A220-1', points: '27,902 點' },
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'Protégé RX', vendor: 'Medtronic / 美敦力', spec: '開環式 (Open-cell) 錐形/直筒頸動脈支架（免事審）', nhiCode: 'CBC01PR0TEM4', rule: 'A220-1', points: '27,902 點' },
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'RX Acculink', vendor: 'Abbott / 雅培', spec: '開環式頸動脈支架，貼壁性佳適合彎曲頸動脈（免事審）', nhiCode: 'CBC0110101AB', rule: 'A220-1', points: '27,902 點' },
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'Xact', vendor: 'Abbott / 雅培', spec: '閉環式頸動脈支架（免事審）', nhiCode: 'CBC01XACTCAB', rule: 'A220-1', points: '27,902 點' },
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'Precise Pro RX', vendor: 'Cordis / 埃默高', spec: '開環式鎳鈦合金頸動脈支架（免事審）', nhiCode: 'CBC01PCRXCCD', rule: 'A220-1', points: '27,902 點' },
+                { group: 'cas', groupLabel: 'CAS 支架', name: 'CASPER / Roadsaver', vendor: 'MicroVention / Terumo', spec: '雙層微網頸動脈支架（高風險易碎斑塊防遠端栓塞，無健保收載）', nhiCode: '自費', rule: '—', points: '全自費' },
+                { group: 'cas', groupLabel: '腦保護傘', name: 'SpiderFX', vendor: 'Medtronic / 美敦力', spec: '遠端腦保護傘（可先用慣用 0.014" 微導絲過病灶再釋放傘，免事審）', nhiCode: 'HHM01SPDEREY', rule: 'B301-4', points: '31,527 點' },
+                { group: 'cas', groupLabel: '腦保護傘', name: 'FilterWire EZ', vendor: 'Boston Scientific / 波士頓', spec: '遠端腦保護傘（190/300 cm 一體式導絲設計，免事審）', nhiCode: 'HHM0192010SB', rule: 'B301-4', points: '31,527 點' },
+                { group: 'cas', groupLabel: '腦保護傘', name: 'Emboshield NAV6', vendor: 'Abbott / 雅培', spec: '遠端腦保護傘（獨立導絲 BareWire 設計，免事審）', nhiCode: 'HHM01ENAV6AB', rule: 'B301-4', points: '31,527 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'GORE VIABAHN (自膨覆膜)', vendor: 'Gore / 戈爾', spec: '含肝素塗層自膨式覆膜支架（2.5/5/10/15 cm，CBS / 假性動脈瘤常用）', nhiCode: 'CBC07VR05NGX / VR10NGX / VR15NGX', rule: 'A220-9', points: '65,623–93,927 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'Covera', vendor: 'Bard / 巴德', spec: '自膨式血管覆膜支架（30–100 mm，直徑 6–10 mm）', nhiCode: 'CBC07CV380AN / CBC07CV100AN', rule: 'A220-9', points: '62,370 / 76,050 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'Fluency', vendor: 'Bard / 巴德', spec: '自膨式 PTFE 周邊覆膜支架（直徑 5–13.5 mm，長 2–12 cm）', nhiCode: 'CBC07FLU01AN / CBC07FLU02AN', rule: 'A220-9', points: '62,370 / 76,050 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'GORE VIABAHN VBX', vendor: 'Gore / 戈爾', spec: '球擴式覆膜支架（含肝素塗層，精準定位鎖骨下/頸動脈根部/CBS）', nhiCode: 'CBC07BXA01GX / CBC07BXA79GX', rule: 'A220-11', points: '83,410 / 96,580 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'BeGraft', vendor: 'Bentley / 吉時洋行', spec: '球擴式覆膜支架（周邊 D 5–10 mm / 主動脈 D 12–16 mm）', nhiCode: 'CBC07BG5106X / CBC07BG5806X', rule: 'A220-11', points: '79,852 / 95,078 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'Advanta V12', vendor: 'Atrium / 悅廷和', spec: '球擴式 PTFE 覆膜支架（D 5–10 mm，遞送 80/120 cm）', nhiCode: 'CBC0715842AH', rule: 'A220-11', points: '79,852 點' },
+                { group: 'cas', groupLabel: '覆膜支架', name: 'PK Papyrus', vendor: 'Biotronik / 台灣泰利福', spec: '冠狀動脈單層覆膜支架（急症 ICA/海綿竇段破裂或 CCF 救命常用）', nhiCode: 'CBP05PKPRSBK', rule: 'A213-3', points: '49,500 點' },
+
+                // Aneurysm / Intracranial Stenosis Implants (33)
+                // Flow Diverter (9)
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Pipeline Flex / Flex w/ Shield', vendor: 'Medtronic / 美敦力', spec: '血流導向密網支架（搭 Phenom 027；Shield 表面改質抗血栓版 327,197 點，須事審）', nhiCode: 'CMV01PED25V9 / CMV01PED22V9', rule: 'I203-15', points: '321,017 / 327,197 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Pipeline Vantage w/ Shield', vendor: 'Medtronic / 美敦力', spec: '新一代 48/64 絲高覆蓋血流導向支架（含 Shield 表面處理，可走 021/027，須事審）', nhiCode: 'CMV01PED33V9', rule: 'I203-15', points: '327,197 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Surpass Evolve', vendor: 'Stryker / 史賽克', spec: '64 絲鈷鉻合金血流導向支架（搭 Excelsior XT-27，須事審）', nhiCode: 'CMV01EVLVES9', rule: 'I203-15', points: '321,017 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'FRED / FRED X', vendor: 'MicroVention / 禾順儀器', spec: '雙層網狀血流導向支架（搭 Headway 27；FRED X 含抗血栓塗層 327,197 點，須事審）', nhiCode: 'CMV01FRED3MS / CMV01FREDXMS', rule: 'I203-15', points: '321,017 / 327,197 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'FRED Jr.', vendor: 'MicroVention / 禾順儀器', spec: '小型遠端血管專用血流導向支架（搭 Headway 21，須事審）', nhiCode: 'CMV01FREDJMS', rule: 'I203-15', points: '321,017 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Silk Vista / Silk Vista Baby', vendor: 'Balt / 悅佳興', spec: '全顯影 DFT 絲血流導向支架（Baby 可經 0.017" 微導管治遠端小血管，須事審）', nhiCode: 'CMV0138138BL', rule: 'I203-15', points: '321,017 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Derivo', vendor: 'Acandis / 邵博士', spec: '血流導向密網支架（BlueXide 表面處理，須事審）', nhiCode: 'CMV01DED339G / CMV01DRV339G', rule: 'I203-15', points: '321,017 / 327,197 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'p64 / p48 MW (Phenox FD)', vendor: 'phenox / 元宇', spec: '可完全回收之水流調變密網支架（含 HPC 親水塗層，須事審）', nhiCode: 'CMV01PFMDH0K', rule: 'I203-15', points: '327,197 點' },
+                { group: 'aneurysm', groupLabel: 'Flow Diverter', name: 'Repath Flow Diverter', vendor: 'JSSK 久事神康 / 威康', spec: '血流導向密網支架（須事審）', nhiCode: 'CMV01REDZZ3A', rule: 'I203-15', points: '321,017 點' },
+                // Self-pay Intrasaccular / Temporary Remodeling (2)
+                { group: 'aneurysm', groupLabel: '囊內裝置', name: 'WEB (Woven EndoBridge)', vendor: 'MicroVention / Terumo Neuro', spec: '囊內編織血流擾動裝置（寬頸分叉動脈瘤免長期雙抗，無健保收載）', nhiCode: '自費', rule: '—', points: '全自費' },
+                { group: 'aneurysm', groupLabel: '暫時重塑網', name: 'Comaneci', vendor: 'Rapid Medical', spec: '暫時性可調徑寬頸重塑網（不阻斷血流、術後完全回收免雙抗，無健保收載）', nhiCode: '自費', rule: '—', points: '全自費' },
+                // Stent-Assisted Coiling (7)
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'Neuroform Atlas', vendor: 'Stryker / 史賽克', spec: '開環雷射切割輔助支架（可走 SL-10 / XT-17，須事審）', nhiCode: 'CMV0129356S9', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'Enterprise 2', vendor: 'Cerenovus / 壯生', spec: '閉環輔助支架（搭 Prowler Select Plus 021，須事審）', nhiCode: 'CMV0101639CM', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'LVIS / LVIS Jr.', vendor: 'MicroVention / 禾順儀器', spec: '編織型輔助支架（LVIS 搭 Headway 21、LVIS Jr 搭 Headway 17，金屬覆蓋率較高，須事審）', nhiCode: 'CMV0121CASMS / CMV0117CASMS', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'LVIS EVO', vendor: 'MicroVention / 禾順儀器', spec: '新一代全顯影 DFT 絲編織輔助支架（搭 Headway 17，須事審）', nhiCode: 'CMV01LEVXXMS', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'Solitaire AB', vendor: 'Medtronic / 美敦力', spec: '可電解脫離式輔助支架（搭 0.021" 微導管，須事審）', nhiCode: 'CMV01SLTABV9', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'Acclino Flex Plus', vendor: 'Acandis / 邵博士', spec: '閉環雷射切割輔助支架（須事審）', nhiCode: 'CMV01327579G', rule: 'I203-7', points: '93,424 點' },
+                { group: 'aneurysm', groupLabel: '輔助支架', name: 'Accero Stent', vendor: 'Acandis / 邵博士', spec: '編織型輔助支架（須事審）', nhiCode: 'CMV01327529G', rule: 'I203-7', points: '93,424 點', alert: '健保預告 116/02/01 起停用' },
+                // Intracranial Stenosis Stent / Balloon / DCB (6)
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'Wingspan Stent', vendor: 'Stryker / 史賽克', spec: '自膨式顱內動脈硬化狹窄支架（常先以 Gateway 預擴，須事審）', nhiCode: 'CBN01W1NGSS9', rule: 'I203-20', points: '134,886 點' },
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'Credo Stent', vendor: 'Acandis / 邵博士', spec: '自膨式顱內狹窄支架（可經 NeuroSpeed 雙用球囊導管直放，免交換導絲，須事審）', nhiCode: 'CBN01316149G', rule: 'I203-20', points: '134,886 點' },
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'pEGASUS Stent', vendor: 'phenox / 元宇', spec: 'HPC 親水塗層雷射切割顱內狹窄支架（須事審）', nhiCode: 'CBN01382020K', rule: 'I203-20', points: '134,886 點' },
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'Elutax 3 (顱內塗藥球囊 DCB)', vendor: 'AR Baltic / 元誠', spec: '紫杉醇塗藥球囊導管（顱內狹窄用；同次手術與顱內支架限擇一，須事審）', nhiCode: 'CBN01NUBZZ0L', rule: 'I203-20', points: '120,000 點' },
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'Gateway PTA Balloon', vendor: 'Stryker / 史賽克', spec: '顱內動脈狹窄專用預擴氣球導管（須事審）', nhiCode: 'CBN01GATEWSB', rule: 'I203-20', points: '19,647 點' },
+                { group: 'aneurysm', groupLabel: '顱內狹窄', name: 'NeuroSpeed / HeartCare 顱內球囊', vendor: 'Acandis(邵博士) / 心瑋(巴迪)', spec: '顱內 PTA 氣球擴張導管（NeuroSpeed 兼作 Credo 輸送微導管，115/11/01 擴增型號，須事審）', nhiCode: 'CBN01307089G / CBN01WMNBC0B', rule: 'I203-20', points: '19,647 點' },
+                // Intracranial Coils (9)
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Target Detachable Coil', vendor: 'Stryker / 史賽克', spec: '360 / Helical / Nano / Tetra 電解脫離線圈（須事審）', nhiCode: 'CMV04TARGTS9', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Galaxy G3 Mini / Spectra', vendor: 'Cerenovus / 壯生', spec: '微線圈輸送系統（G3 Mini / Spectra，須事審）', nhiCode: 'CMV04GLM91CM / CMV04SPTRACM', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Axium / Axium Prime / PGLA', vendor: 'Medtronic / 美敦力', spec: '機械脫離線圈（Bare 14,951 點；PGLA 塗層 17,770 點，須事審）', nhiCode: 'CMV04PR1MEV9 / CMV04AX1UMV9 / CMV04PGLACV9', rule: 'I203-2', points: '14,951 / 17,770 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'MicroPlex / HydroCoil', vendor: 'MicroVention / 禾順儀器', spec: 'Cosmos / Hypersoft 等（16,386 點）及親水膨脹 HydroCoil（17,770 點，須事審）', nhiCode: 'CMV04MCSVXMS / CMV04HESVXMS', rule: 'I203-2', points: '16,386 / 17,770 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Avenir Coil', vendor: 'Wallaby / 元宇', spec: '顱內可分離栓塞線圈系統（115/01/01 生效，須事審）', nhiCode: 'CMV0401776NP', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Kaneka i-ED Coil', vendor: 'Kaneka / 理工科技', spec: '超柔軟電解脫離線圈（含極軟 SilkySoft，須事審）', nhiCode: 'CMV0335475KE', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Optima / Barricade Coil', vendor: 'Balt / Blockade (悅佳興)', spec: '顱內可分離栓塞線圈系統（須事審）', nhiCode: 'CMV04BPTSCBA / CMV04BCS901L', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'Gekko Coil', vendor: 'Tonbridge 通橋 / 邵博士', spec: '顱內可分離栓塞彈簧圈系統（須事審）', nhiCode: 'CMV04169ZZ29', rule: 'I203-2', points: '16,386 點' },
+                { group: 'aneurysm', groupLabel: '顱內 Coil', name: 'SealMedical Coil', vendor: '思脈德 / 巴迪', spec: '顱內栓塞彈簧圈系統（須事審）', nhiCode: 'CMV04ECSZZ1U', rule: 'I203-2', points: '16,386 點' }
             ]);
 
             const catalogCounts = computed(() => {
